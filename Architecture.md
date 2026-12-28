@@ -200,7 +200,7 @@ Anything not explicitly allowed requires approval.
 Tools/
 ├── Registry/
 ├── Execution/
-├── Builtin/
+├── BuiltIn/
 └── Tools.h
 ```
  
@@ -208,7 +208,7 @@ Tools/
 |---|---|
 | Registry | Register and describe tools. |
 | Execution | Validate requests, check permission and run tools. |
-| Builtin | Tools shipped with Rui. |
+| BuiltIn | Tools shipped with Rui. |
  
 Image generation, voice and other tools are added under this system. `Execution` is the only way to run a tool.
  
