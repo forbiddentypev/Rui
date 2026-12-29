@@ -1,6 +1,7 @@
 #include <PCH/PCH.h>
 
 #include <Agent/Agent.h>
+#include <Chats/Chats.h>
 #include <Core/Core.h>
 #include <Models/Models.h>
 
@@ -22,8 +23,16 @@ int RunInteractive(const std::string& Url)
     const Renderer Output(std::cout);
     Output.ShowBanner(GetVersion());
 
+    const auto Data = GetDataDirectory();
+    if (!Data.Succeeded)
+    {
+        std::cerr << Data.Error << '\n';
+        return 1;
+    }
+    ChatSessionManager Chats(Data.Path);
+
     LlamaCppClient Model(Url);
-    AgentLoop Agent(Model);
+    AgentLoop Agent(Model, Chats, [&](std::string_view Error) { Output.ShowLine(Error); });
     if (const auto Info = Model.GetInfo())
     {
         Output.ShowLine("Model: " + (Info->Name.empty() ? Url : Info->Name));
@@ -50,7 +59,7 @@ int RunInteractive(const std::string& Url)
         }
         if (Result.ClearHistory)
         {
-            Agent.Clear();
+            Agent.StartNewChat();
         }
         if (!Result.Message.empty())
         {

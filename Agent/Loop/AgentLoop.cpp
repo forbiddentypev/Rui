@@ -9,9 +9,37 @@
 namespace Rui
 {
 
-AgentLoop::AgentLoop(ModelClient& ActiveModel)
-    : Model(ActiveModel)
+AgentLoop::AgentLoop(ModelClient& ActiveModel, ChatSessionManager& Chats, ErrorCallback OnError)
+    : Model(ActiveModel), Chats(Chats), ReportError(std::move(OnError))
 {
+    StartNewChat();
+}
+
+void AgentLoop::StartNewChat()
+{
+    ActiveId = Chats.CreateId();
+    History.clear();
+}
+
+bool AgentLoop::OpenChat(std::string_view Id, std::string& Error)
+{
+    std::vector<ChatMessage> Loaded = Chats.Load(Id, Error);
+    if (!Error.empty())
+    {
+        return false;
+    }
+    ActiveId = std::string(Id);
+    History = std::move(Loaded);
+    return true;
+}
+
+void AgentLoop::SaveMessage(const ChatMessage& Message)
+{
+    std::string Error;
+    if (!Chats.GetStorage().Append(ActiveId, Message, Error) && ReportError)
+    {
+        ReportError("Could not save chat: " + Error);
+    }
 }
 
 GenerationResult AgentLoop::Respond(std::string_view Input,
@@ -27,7 +55,10 @@ GenerationResult AgentLoop::Respond(std::string_view Input,
         }
     }
 
-    History.push_back({MessageRole::User, std::string(Input)});
+    // Persist before generating, so an abrupt stop still keeps the question.
+    const ChatMessage Question{MessageRole::User, std::string(Input)};
+    SaveMessage(Question);
+    History.push_back(Question);
 
     std::string Reply;
     const GenerationResult Result = Model.Generate(
@@ -43,7 +74,9 @@ GenerationResult AgentLoop::Respond(std::string_view Input,
     // question that got no answer.
     if (Result.Succeeded || (Result.Cancelled && !Reply.empty()))
     {
-        History.push_back({MessageRole::Assistant, std::move(Reply)});
+        const ChatMessage Answer{MessageRole::Assistant, std::move(Reply)};
+        History.push_back(Answer);
+        SaveMessage(Answer);
     }
     else
     {
@@ -52,14 +85,14 @@ GenerationResult AgentLoop::Respond(std::string_view Input,
     return Result;
 }
 
-void AgentLoop::Clear()
-{
-    History.clear();
-}
-
 const std::vector<ChatMessage>& AgentLoop::GetHistory() const
 {
     return History;
+}
+
+const std::string& AgentLoop::GetChatId() const
+{
+    return ActiveId;
 }
 
 }
