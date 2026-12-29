@@ -1,4 +1,4 @@
-add_library(RuiChats STATIC Chats.h)
-set_target_properties(RuiChats PROPERTIES LINKER_LANGUAGE CXX)
+add_library(RuiChats STATIC Storage/ChatStorage.cpp)
 RuiConfigureTarget(RuiChats)
+target_include_directories(RuiChats SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/External")
 target_link_libraries(RuiChats PUBLIC RuiCore)
