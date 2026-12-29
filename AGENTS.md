@@ -86,7 +86,7 @@ Rui/
 ├── README.md
 ├── LICENSE
 ├── PCH/          Precompiled header
-├── Core/         Errors, Config, Log
+├── Core/         Errors, Config, Log, Messages
 ├── Models/       Interface, LlamaCpp,
 │                 Alaitake
 ├── Agent/        Main loop, context
@@ -443,10 +443,10 @@ Use meaningful messages such as:
  
 ```text
 feat(core): introduce application lifecycle
-feat(editor): implement document management
+feat(agent): add conversation loop
 fix(build): resolve compiler discovery
-refactor(interface): separate explorer components
-test(core): add event system tests
+refactor(cli): separate command handling
+test(core): add error type tests
 ```
  
 The final merge commit must contain a comprehensive report of the completed task.
