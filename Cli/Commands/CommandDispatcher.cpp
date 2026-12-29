@@ -7,6 +7,52 @@
 namespace Rui
 {
 
+namespace
+{
+
+std::optional<std::size_t> ParseNumber(std::string_view Text)
+{
+    if (Text.empty())
+    {
+        return std::nullopt;
+    }
+    std::size_t Number = 0;
+    for (const char Character : Text)
+    {
+        if (Character < '0' || Character > '9')
+        {
+            return std::nullopt;
+        }
+        const std::size_t Digit = static_cast<std::size_t>(Character - '0');
+        if (Number > (std::numeric_limits<std::size_t>::max() - Digit) / 10)
+        {
+            return std::nullopt;
+        }
+        Number = Number * 10 + Digit;
+    }
+    if (Number == 0)
+    {
+        return std::nullopt;
+    }
+    return Number;
+}
+
+CommandResult OutputResult(std::string Message)
+{
+    CommandResult Result;
+    Result.Output = std::move(Message);
+    return Result;
+}
+
+CommandResult TextResult(std::string Text)
+{
+    CommandResult Result;
+    Result.Message = std::move(Text);
+    return Result;
+}
+
+}
+
 CommandResult DispatchCommand(std::string_view Line)
 {
     const auto First = Line.find_first_not_of(" \t\r");
@@ -19,29 +65,79 @@ CommandResult DispatchCommand(std::string_view Line)
 
     if (Text == "/exit" || Text == "/quit")
     {
-        return {"Goodbye.", true};
+        CommandResult Result;
+        Result.Output = "Goodbye.";
+        Result.ShouldExit = true;
+        return Result;
     }
     if (Text == "/help")
     {
-        return {"/help     Show this help\n"
-                "/version  Show the version\n"
-                "/clear    Forget this conversation\n"
-                "/exit     Leave Rui (also /quit or Ctrl+D)\n"
-                "Ctrl+C stops a reply."};
+        return OutputResult("/help            Show this help\n"
+                           "/version         Show the version\n"
+                           "/new             Start a new chat (also /clear)\n"
+                           "/chats           List saved chats\n"
+                           "/open <number>   Open a chat from the last list\n"
+                           "/delete <number> Delete a saved chat\n"
+                           "/clear           Start a new chat\n"
+                           "/exit            Leave Rui (also /quit or Ctrl+D)\n"
+                           "Ctrl+C stops a reply.");
     }
-    if (Text == "/clear")
+    if (Text == "/clear" || Text == "/new")
     {
-        return {"Conversation cleared.", false, true};
+        CommandResult Result;
+        Result.Output = Text == "/new" ? "New chat started." : "Conversation cleared.";
+        Result.ClearHistory = true;
+        return Result;
+    }
+    if (Text == "/chats")
+    {
+        CommandResult Result;
+        Result.ListChats = true;
+        return Result;
+    }
+    if (Text.starts_with("/open") && (Text.size() == 5 || Text[5] == ' ' || Text[5] == '\t'))
+    {
+        auto Arguments = Text.substr(5);
+        const auto Start = Arguments.find_first_not_of(" \t");
+        if (Start != std::string_view::npos)
+        {
+            Arguments = Arguments.substr(Start);
+        }
+        const auto Number = ParseNumber(Arguments);
+        if (!Number)
+        {
+            return OutputResult("Usage: /open <number>. Run /chats to see saved chats.");
+        }
+        CommandResult Result;
+        Result.OpenChat = Number;
+        return Result;
+    }
+    if (Text.starts_with("/delete") && (Text.size() == 7 || Text[7] == ' ' || Text[7] == '\t'))
+    {
+        auto Arguments = Text.substr(7);
+        const auto Start = Arguments.find_first_not_of(" \t");
+        if (Start != std::string_view::npos)
+        {
+            Arguments = Arguments.substr(Start);
+        }
+        const auto Number = ParseNumber(Arguments);
+        if (!Number)
+        {
+            return OutputResult("Usage: /delete <number>. Run /chats to see saved chats.");
+        }
+        CommandResult Result;
+        Result.DeleteChat = Number;
+        return Result;
     }
     if (Text == "/version")
     {
-        return {"Rui " + std::string(GetVersion())};
+        return OutputResult("Rui " + std::string(GetVersion()));
     }
     if (Text.front() == '/')
     {
-        return {"Unknown command: " + std::string(Text) + ". Type /help."};
+        return OutputResult("Unknown command: " + std::string(Text) + ". Type /help.");
     }
-    return {{}, false, false, std::string(Text)};
+    return TextResult(std::string(Text));
 }
 
 }

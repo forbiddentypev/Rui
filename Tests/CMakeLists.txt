@@ -5,8 +5,10 @@ function(RuiAddTest Name Source Library)
     add_test(NAME ${Name} COMMAND Rui${Name})
 endfunction()
 
+RuiAddTest(CoreTests Core/DataDirectoryTests.cpp RuiCore)
 RuiAddTest(CliTests Cli/CommandTests.cpp RuiCli)
 RuiAddTest(AgentTests Agent/AgentTests.cpp RuiAgent)
+RuiAddTest(ChatsTests Chats/ChatStorageTests.cpp RuiChats)
 RuiAddTest(ModelTests Models/LlamaCppTests.cpp RuiModels)
 target_include_directories(RuiModelTests SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/External")
 
