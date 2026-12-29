@@ -2,7 +2,11 @@ add_library(RuiCli STATIC
     Application/Application.cpp
     Commands/CommandDispatcher.cpp
     Input/Interrupt.cpp
+    Input/LineEditor.cpp
+    Rendering/Canvas.cpp
     Rendering/Renderer.cpp
+    Rendering/Screens.cpp
+    Rendering/SystemStatus.cpp
 )
 RuiConfigureTarget(RuiCli)
 target_link_libraries(RuiCli PUBLIC RuiAgent)

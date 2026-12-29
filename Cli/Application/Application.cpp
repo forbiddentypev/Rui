@@ -8,7 +8,11 @@
 #include "Cli/Application/Application.h"
 #include "Cli/Commands/CommandDispatcher.h"
 #include "Cli/Input/Interrupt.h"
+#include "Cli/Input/LineEditor.h"
 #include "Cli/Rendering/Renderer.h"
+#include "Cli/Rendering/Screens.h"
+
+#include <unistd.h>
 
 namespace Rui
 {
@@ -51,10 +55,60 @@ std::string Trim(std::string_view Text)
     return std::string(Text.substr(First, Last - First + 1));
 }
 
+std::string UserName()
+{
+    for (const char* Variable : {"RUI_USER", "USER"})
+    {
+        const char* Value = std::getenv(Variable);
+        if (Value != nullptr && *Value != '\0')
+        {
+            return Value;
+        }
+    }
+    return "friend";
+}
+
+// Sets the window title and dark background, and undoes the background on exit.
+class TerminalTheme
+{
+public:
+    TerminalTheme(bool Interactive, bool Colored)
+        : Active(Interactive && Colored)
+    {
+        if (Active)
+        {
+            std::cout << "\x1b]0;Rui · Artnae AI Agent\x07\x1b]11;#07070f\x07"
+                         "\x1b]10;#d8d8f2\x07\x1b[H\x1b[2J";
+        }
+    }
+
+    ~TerminalTheme()
+    {
+        if (Active)
+        {
+            std::cout << "\x1b]110\x07\x1b]111\x07" << std::flush;
+        }
+    }
+
+    TerminalTheme(const TerminalTheme&) = delete;
+    TerminalTheme& operator=(const TerminalTheme&) = delete;
+
+private:
+    bool Active;
+};
+
 int RunInteractive(const std::string& Url)
 {
+    const auto Started = std::chrono::steady_clock::now();
+    const char* Terminal = std::getenv("TERM");
+    const bool Interactive = isatty(STDIN_FILENO) != 0 && isatty(STDOUT_FILENO) != 0 &&
+                             (Terminal == nullptr || std::string_view(Terminal) != "dumb");
+    const bool Colored = std::getenv("NO_COLOR") == nullptr;
     const Renderer Output(std::cout);
-    Output.ShowBanner(GetVersion());
+    if (!Interactive)
+    {
+        Output.ShowBanner(GetVersion());
+    }
 
     const auto Data = GetDataDirectory();
     if (!Data.Succeeded)
@@ -67,9 +121,46 @@ int RunInteractive(const std::string& Url)
 
     LlamaCppClient Model(Url);
     AgentLoop Agent(Model, Chats, [&](std::string_view Error) { Output.ShowLine(Error); });
-    if (const auto Info = Model.GetInfo())
+    std::string ModelName;
+    bool Online = false;
+    const auto CheckModel = [&]()
     {
-        Output.ShowLine("Model: " + (Info->Name.empty() ? Url : Info->Name));
+        const auto Info = Model.GetInfo();
+        Online = Info.has_value();
+        ModelName = !Info ? "" : Info->Name.empty() ? Url : std::filesystem::path(Info->Name).filename().string();
+    };
+    CheckModel();
+
+    SystemProbe Probe;
+    const char* Home = std::getenv("HOME");
+    const std::filesystem::path DiskPath = Home != nullptr ? Home : "/";
+    const auto ShowHome = [&]()
+    {
+        HomeInfo Info;
+        Info.Version = std::string(GetVersion());
+        Info.ModelName = ModelName;
+        Info.Platform = GetPlatformName();
+        Info.Uptime = FormatUptime(
+            std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - Started));
+        Info.UserName = UserName();
+        Info.Status = Probe.Read(DiskPath);
+        for (const std::string& Line : BuildHomeScreen(Info, TerminalColumns(), Colored))
+        {
+            Output.ShowLine(Line);
+        }
+    };
+
+    const TerminalTheme Theme(Interactive, Colored);
+    LineEditor Editor;
+    if (Interactive)
+    {
+        // A short pause gives the first CPU reading something to measure.
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        ShowHome();
+    }
+    else if (Online)
+    {
+        Output.ShowLine("Model: " + ModelName);
     }
     else
     {
@@ -104,11 +195,38 @@ int RunInteractive(const std::string& Url)
     std::string Line;
     while (true)
     {
-        Output.ShowPrompt();
-        if (!std::getline(std::cin, Line))
+        if (Interactive)
         {
-            Output.ShowLine("");
-            return 0;
+            PromptInfo State;
+            State.Online = Online;
+            State.Message = Online ? "Ready for your command..." : "Start llama-server.";
+            const auto Entered = Editor.ReadLine(
+                State,
+                CommandNames(),
+                [&]()
+                {
+                    std::cout << "\x1b[H\x1b[2J\x1b[3J";
+                    ShowHome();
+                },
+                Colored);
+            if (!Entered)
+            {
+                return 0;
+            }
+            Line = *Entered;
+            if (!Line.empty())
+            {
+                Output.ShowLine("> " + SanitizeChatText(Line));
+            }
+        }
+        else
+        {
+            Output.ShowPrompt();
+            if (!std::getline(std::cin, Line))
+            {
+                Output.ShowLine("");
+                return 0;
+            }
         }
 
         const CommandResult Result = DispatchCommand(Line);
@@ -119,6 +237,11 @@ int RunInteractive(const std::string& Url)
         if (Result.ClearHistory)
         {
             Agent.StartNewChat();
+        }
+        if (Result.ShowStatus)
+        {
+            CheckModel();
+            ShowHome();
         }
         if (Result.ListChats)
         {
@@ -180,7 +303,13 @@ int RunInteractive(const std::string& Url)
                 }
                 if (!Answered)
                 {
-                    return 0;
+                    if (!Interactive)
+                    {
+                        return 0;
+                    }
+                    // Ctrl+D cancels the question without leaving Rui.
+                    std::cin.clear();
+                    clearerr(stdin);
                 }
             }
         }
@@ -192,6 +321,10 @@ int RunInteractive(const std::string& Url)
                 [&](std::string_view Token) { Output.ShowToken(Token); },
                 Interrupt.GetFlag());
             Output.ShowLine("");
+            if (Reply.Succeeded != Online && !Reply.Cancelled)
+            {
+                CheckModel();
+            }
             if (Reply.Cancelled)
             {
                 Output.ShowLine("Stopped.");
