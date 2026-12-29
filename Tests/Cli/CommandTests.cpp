@@ -2,31 +2,22 @@
 
 #include <Cli/Cli.h>
 
-namespace
-{
-
-int FailureCount = 0;
-
-void Check(bool Condition, std::string_view Name)
-{
-    if (!Condition)
-    {
-        std::cerr << "Failed: " << Name << '\n';
-        ++FailureCount;
-    }
-}
-
-}
+#include "Tests/Support/Check.h"
 
 int main()
 {
-    Check(Rui::DispatchCommand("").Output.empty(), "empty line is ignored");
-    Check(Rui::DispatchCommand(" \t ").Output.empty(), "blank line is ignored");
-    Check(Rui::DispatchCommand("/exit").ShouldExit, "/exit exits");
-    Check(Rui::DispatchCommand("  /quit  ").ShouldExit, "/quit exits with spaces");
-    Check(!Rui::DispatchCommand("/help").ShouldExit, "/help stays");
-    Check(Rui::DispatchCommand("/version").Output.starts_with("Rui "), "/version names Rui");
-    Check(Rui::DispatchCommand("/nothing").Output.starts_with("Unknown command"), "unknown command");
-    Check(Rui::DispatchCommand("hello").Output == "No model is connected yet.", "chat without model");
-    return FailureCount == 0 ? 0 : 1;
+    using Rui::DispatchCommand;
+    using Rui::Testing::Check;
+
+    Check(DispatchCommand("").Message.empty(), "empty line is ignored");
+    Check(DispatchCommand(" \t ").Message.empty(), "blank line is ignored");
+    Check(DispatchCommand("/exit").ShouldExit, "/exit exits");
+    Check(DispatchCommand("  /quit  ").ShouldExit, "/quit exits with spaces");
+    Check(!DispatchCommand("/help").ShouldExit, "/help stays");
+    Check(DispatchCommand("/clear").ClearHistory, "/clear clears");
+    Check(DispatchCommand("/version").Output.starts_with("Rui "), "/version names Rui");
+    Check(DispatchCommand("/nothing").Output.starts_with("Unknown command"), "unknown command");
+    Check(DispatchCommand("/nothing").Message.empty(), "unknown command is not sent");
+    Check(DispatchCommand("  hello ").Message == "hello", "text goes to the model");
+    return Rui::Testing::Finish();
 }

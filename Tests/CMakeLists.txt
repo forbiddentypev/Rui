@@ -1,7 +1,14 @@
-add_executable(RuiCliTests Cli/CommandTests.cpp)
-RuiConfigureTarget(RuiCliTests)
-target_link_libraries(RuiCliTests PRIVATE RuiCli)
-add_test(NAME CliTests COMMAND RuiCliTests)
+function(RuiAddTest Name Source Library)
+    add_executable(Rui${Name} ${Source})
+    RuiConfigureTarget(Rui${Name})
+    target_link_libraries(Rui${Name} PRIVATE ${Library})
+    add_test(NAME ${Name} COMMAND Rui${Name})
+endfunction()
+
+RuiAddTest(CliTests Cli/CommandTests.cpp RuiCli)
+RuiAddTest(AgentTests Agent/AgentTests.cpp RuiAgent)
+RuiAddTest(ModelTests Models/LlamaCppTests.cpp RuiModels)
+target_include_directories(RuiModelTests SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/External")
 
 # Compile every umbrella header on its own.
 set(UmbrellaSources)

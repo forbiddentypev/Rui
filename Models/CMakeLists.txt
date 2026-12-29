@@ -1,4 +1,9 @@
-add_library(RuiModels STATIC Models.h)
-set_target_properties(RuiModels PROPERTIES LINKER_LANGUAGE CXX)
+find_package(Threads REQUIRED)
+
+add_library(RuiModels STATIC
+    LlamaCpp/LlamaCppClient.cpp
+    LlamaCpp/StreamParser.cpp
+)
 RuiConfigureTarget(RuiModels)
-target_link_libraries(RuiModels PUBLIC RuiCore)
+target_include_directories(RuiModels SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/External")
+target_link_libraries(RuiModels PUBLIC RuiCore Threads::Threads)

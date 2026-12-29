@@ -20,6 +20,20 @@ void Renderer::ShowPrompt() const
     Stream << "rui> " << std::flush;
 }
 
+// Control characters are removed so model output cannot drive the terminal.
+void Renderer::ShowToken(std::string_view Token) const
+{
+    for (const char Character : Token)
+    {
+        const auto Byte = static_cast<unsigned char>(Character);
+        if (Character == '\n' || Character == '\t' || (Byte >= 0x20 && Byte != 0x7F))
+        {
+            Stream << Character;
+        }
+    }
+    Stream << std::flush;
+}
+
 void Renderer::ShowLine(std::string_view Text) const
 {
     Stream << Text << '\n';

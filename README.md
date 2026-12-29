@@ -12,3 +12,15 @@ cmake --build build -j2
 ctest --test-dir build --output-on-failure
 ./build/bin/Rui
 ```
+
+## Chat with a local model
+
+Rui talks to a llama.cpp server. In Termux, install it with `pkg install llama-cpp`, then start it with a GGUF model you have downloaded:
+
+```bash
+llama-server -m model.gguf -c 4096
+```
+
+In a second Termux session, run `./build/bin/Rui`. Use `--url` if the server is not at `http://127.0.0.1:8080`. Ctrl+C stops a reply.
+
+Chats are not saved yet.

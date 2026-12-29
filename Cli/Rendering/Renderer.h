@@ -12,6 +12,7 @@ public:
 
     void ShowBanner(std::string_view Version) const;
     void ShowPrompt() const;
+    void ShowToken(std::string_view Token) const;
     void ShowLine(std::string_view Text) const;
 
 private:
