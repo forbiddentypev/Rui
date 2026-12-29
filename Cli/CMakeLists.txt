@@ -1,6 +1,7 @@
 add_library(RuiCli STATIC
     Application/Application.cpp
     Commands/CommandDispatcher.cpp
+    Input/Interrupt.cpp
     Rendering/Renderer.cpp
 )
 RuiConfigureTarget(RuiCli)

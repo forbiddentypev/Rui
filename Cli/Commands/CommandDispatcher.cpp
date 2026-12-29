@@ -25,7 +25,13 @@ CommandResult DispatchCommand(std::string_view Line)
     {
         return {"/help     Show this help\n"
                 "/version  Show the version\n"
-                "/exit     Leave Rui (also /quit or Ctrl+D)"};
+                "/clear    Forget this conversation\n"
+                "/exit     Leave Rui (also /quit or Ctrl+D)\n"
+                "Ctrl+C stops a reply."};
+    }
+    if (Text == "/clear")
+    {
+        return {"Conversation cleared.", false, true};
     }
     if (Text == "/version")
     {
@@ -35,7 +41,7 @@ CommandResult DispatchCommand(std::string_view Line)
     {
         return {"Unknown command: " + std::string(Text) + ". Type /help."};
     }
-    return {"No model is connected yet."};
+    return {{}, false, false, std::string(Text)};
 }
 
 }
