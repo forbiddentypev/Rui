@@ -144,6 +144,7 @@ std::string ChatSessionManager::CreateId()
 
 std::vector<ChatSummary> ChatSessionManager::List(std::string& Error) const
 {
+    Error.clear();
     std::vector<ChatSummary> Summaries;
     std::error_code Code;
     if (!std::filesystem::exists(Storage.GetDirectory(), Code))
@@ -196,11 +197,13 @@ std::vector<ChatSummary> ChatSessionManager::List(std::string& Error) const
 
 std::vector<ChatMessage> ChatSessionManager::Load(std::string_view Id, std::string& Error) const
 {
+    Error.clear();
     return DropUnanswered(Storage.Load(Id, Error));
 }
 
 bool ChatSessionManager::Delete(std::string_view Id, std::string& Error)
 {
+    Error.clear();
     if (!Storage.Delete(Id, Error))
     {
         return false;

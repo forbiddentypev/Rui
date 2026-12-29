@@ -23,6 +23,7 @@ void AgentLoop::StartNewChat()
 
 bool AgentLoop::OpenChat(std::string_view Id, std::string& Error)
 {
+    Error.clear();
     std::vector<ChatMessage> Loaded = Chats.Load(Id, Error);
     if (!Error.empty())
     {

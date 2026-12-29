@@ -6,10 +6,6 @@
 
 #include <nlohmann/json.hpp>
 
-#include <fcntl.h>
-#include <sys/stat.h>
-#include <unistd.h>
-
 namespace Rui
 {
 
@@ -82,6 +78,7 @@ const std::filesystem::path& ChatStorage::GetDirectory() const
 
 bool ChatStorage::EnsureDirectory(std::string& Error) const
 {
+    Error.clear();
     std::error_code Code;
     std::filesystem::path Current;
     for (const auto& Part : Directory)
@@ -131,6 +128,7 @@ bool ChatStorage::Exists(std::string_view Id) const
 
 bool ChatStorage::Append(std::string_view Id, const ChatMessage& Message, std::string& Error)
 {
+    Error.clear();
     if (!IsValidId(Id))
     {
         Error = "Invalid chat id.";
@@ -142,73 +140,55 @@ bool ChatStorage::Append(std::string_view Id, const ChatMessage& Message, std::s
     }
 
     const auto Path = ChatFilePath(Directory, Id);
-    int Flags = O_RDWR | O_CREAT | O_APPEND;
-#ifdef O_CLOEXEC
-    Flags |= O_CLOEXEC;
-#endif
-    const int File = ::open(Path.c_str(), Flags, 0600);
-    if (File < 0)
-    {
-        Error = "Could not open " + Path.string() + ": " +
-                std::error_code(errno, std::generic_category()).message();
-        return false;
-    }
 
     // A crash may have left a partial line without its final newline.
     bool NeedsNewline = false;
-    struct stat Info {};
-    if (::fstat(File, &Info) == 0 && Info.st_size > 0)
+    std::ifstream Check(Path, std::ios::binary | std::ios::ate);
+    if (Check)
     {
-        char Last = '\0';
-        if (::pread(File, &Last, 1, Info.st_size - 1) == 1 && Last != '\n')
+        const auto Size = Check.tellg();
+        if (Size > 0)
         {
-            NeedsNewline = true;
+            Check.seekg(Size - 1);
+            char Last = '\0';
+            if (Check.get(Last) && Last != '\n')
+            {
+                NeedsNewline = true;
+            }
         }
+    }
+
+    std::ofstream File(Path, std::ios::binary | std::ios::app);
+    if (!File)
+    {
+        Error = "Could not open " + Path.string();
+        return false;
+    }
+    std::error_code Code;
+    std::filesystem::permissions(Path,
+                                 std::filesystem::perms::owner_read |
+                                 std::filesystem::perms::owner_write,
+                                 std::filesystem::perm_options::replace, Code);
+    if (Code)
+    {
+        Error = "Could not protect " + Path.string() + ": " + Code.message();
+        return false;
     }
 
     const nlohmann::json Json = {{"role", ToRoleName(Message.Role)},
                                  {"content", Message.Content}};
-    std::string Data = Json.dump() + "\n";
-    if (NeedsNewline)
+    File << (NeedsNewline ? "\n" : "") << Json.dump() << '\n' << std::flush;
+    if (!File)
     {
-        Data.insert(Data.begin(), '\n');
+        Error = "Could not write " + Path.string();
+        return false;
     }
-
-    bool Succeeded = true;
-    std::size_t Offset = 0;
-    while (Offset < Data.size())
-    {
-        const ssize_t Written = ::write(File, Data.data() + Offset, Data.size() - Offset);
-        if (Written < 0)
-        {
-            if (errno == EINTR)
-            {
-                continue;
-            }
-            Error = "Could not write " + Path.string() + ": " +
-                    std::error_code(errno, std::generic_category()).message();
-            Succeeded = false;
-            break;
-        }
-        if (Written == 0)
-        {
-            Error = "Could not write " + Path.string() + ": no bytes written";
-            Succeeded = false;
-            break;
-        }
-        Offset += static_cast<std::size_t>(Written);
-    }
-    if (::close(File) < 0 && Succeeded)
-    {
-        Error = "Could not close " + Path.string() + ": " +
-                std::error_code(errno, std::generic_category()).message();
-        Succeeded = false;
-    }
-    return Succeeded;
+    return true;
 }
 
 std::vector<ChatMessage> ChatStorage::Load(std::string_view Id, std::string& Error) const
 {
+    Error.clear();
     std::vector<ChatMessage> Messages;
     if (!IsValidId(Id))
     {
@@ -243,14 +223,19 @@ std::vector<ChatMessage> ChatStorage::Load(std::string_view Id, std::string& Err
         {
             continue;
         }
-        Messages.push_back({FromRoleName(Role->get_ref<const std::string&>()),
-                            Content->get<std::string>()});
+        const std::string& RoleName = Role->get_ref<const std::string&>();
+        if (RoleName != "user" && RoleName != "assistant" && RoleName != "system")
+        {
+            continue;
+        }
+        Messages.push_back({FromRoleName(RoleName), Content->get<std::string>()});
     }
     return Messages;
 }
 
 bool ChatStorage::Delete(std::string_view Id, std::string& Error) const
 {
+    Error.clear();
     if (!IsValidId(Id))
     {
         Error = "Invalid chat id.";
