@@ -146,7 +146,7 @@ bool ChatStorage::Append(std::string_view Id, const ChatMessage& Message, std::s
     std::ifstream Check(Path, std::ios::binary | std::ios::ate);
     if (Check)
     {
-        const auto Size = Check.tellg();
+        const auto Size = static_cast<std::streamoff>(Check.tellg());
         if (Size > 0)
         {
             Check.seekg(Size - 1);
