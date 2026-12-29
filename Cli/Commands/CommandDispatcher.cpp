@@ -53,6 +53,15 @@ CommandResult TextResult(std::string Text)
 
 }
 
+const std::vector<std::string>& CommandNames()
+{
+    static const std::vector<std::string> Names{
+        "/help", "/status", "/mem",     "/plan",  "/code",  "/game",   "/ai",
+        "/exit", "/quit",   "/sm",      "/cf",    "/cr",    "/gi",     "/Mix",
+        "/new",  "/clear",  "/chats",   "/open",  "/delete", "/version"};
+    return Names;
+}
+
 CommandResult DispatchCommand(std::string_view Line)
 {
     const auto First = Line.find_first_not_of(" \t\r");
@@ -74,13 +83,17 @@ CommandResult DispatchCommand(std::string_view Line)
     {
         return OutputResult("/help            Show this help\n"
                            "/version         Show the version\n"
+                           "/status          System and agent status\n"
+                           "/ai              Talk with Rui\n"
                            "/new             Start a new chat (also /clear)\n"
                            "/chats           List saved chats\n"
                            "/open <number>   Open a chat from the last list\n"
                            "/delete <number> Delete a saved chat\n"
                            "/clear           Start a new chat\n"
-                           "/exit            Leave Rui (also /quit or Ctrl+D)\n"
-                           "Ctrl+C stops a reply.");
+                           "/exit            Leave Rui (also /quit)\n"
+                           "Not built yet: /mem /plan /code /game /sm /cf /cr /gi /Mix\n"
+                           "Tab completes, Up/Down recall, Ctrl+D clears the screen.\n"
+                           "Ctrl+C clears the input or stops a reply.");
     }
     if (Text == "/clear" || Text == "/new")
     {
@@ -128,6 +141,34 @@ CommandResult DispatchCommand(std::string_view Line)
         CommandResult Result;
         Result.DeleteChat = Number;
         return Result;
+    }
+    if (Text == "/status")
+    {
+        CommandResult Result;
+        Result.ShowStatus = true;
+        return Result;
+    }
+    if (Text == "/ai")
+    {
+        return OutputResult("Just type your message to talk with Rui.");
+    }
+    constexpr std::array<std::pair<std::string_view, std::string_view>, 10> Planned{
+        {{"/mem", "Memory"},
+         {"/plan", "Task planning"},
+         {"/code", "Coding mode"},
+         {"/game", "The Mofai Engine project"},
+         {"/sm", "Smart mode"},
+         {"/cf", "Code focus"},
+         {"/cr", "Creative mode"},
+         {"/gi", "General intelligence mode"},
+         {"/Mix", "Mixed mode"},
+         {"/mix", "Mixed mode"}}};
+    for (const auto& [Name, Feature] : Planned)
+    {
+        if (Text == Name)
+        {
+            return OutputResult(std::string(Feature) + " is not available yet.");
+        }
     }
     if (Text == "/version")
     {

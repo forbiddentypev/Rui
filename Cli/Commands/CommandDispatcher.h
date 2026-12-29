@@ -14,7 +14,11 @@ struct CommandResult
     bool ListChats = false;
     std::optional<std::size_t> OpenChat;   // One-based number from the last /chats list.
     std::optional<std::size_t> DeleteChat; // One-based number from the last /chats list.
+    bool ShowStatus = false;
 };
+
+// Command names offered by Tab completion.
+const std::vector<std::string>& CommandNames();
 
 CommandResult DispatchCommand(std::string_view Line);
 
