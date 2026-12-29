@@ -34,5 +34,50 @@ int main()
     Check(DispatchCommand("/nothing").Output.starts_with("Unknown command"), "unknown command");
     Check(DispatchCommand("/nothing").Message.empty(), "unknown command is not sent");
     Check(DispatchCommand("  hello ").Message == "hello", "text goes to the model");
+    Check(DispatchCommand("/status").ShowStatus, "/status asks for the status");
+    Check(DispatchCommand("/Mix").Output == "Mixed mode is not available yet.", "/Mix is honest");
+    for (const std::string& Name : Rui::CommandNames())
+    {
+        const auto Result = DispatchCommand(Name);
+        Check(Result.Message.empty() && !Result.Output.starts_with("Unknown"), "listed command is known");
+    }
+
+    Rui::LineBuffer Buffer;
+    Buffer.Insert("h\xC3\xA9");
+    Buffer.Backspace();
+    Check(Buffer.GetText() == "h", "backspace removes a whole UTF-8 character");
+    Check(Buffer.Take() == "h" && Buffer.GetText().empty(), "take empties the line");
+    Buffer.Insert("draft");
+    Buffer.Previous();
+    Check(Buffer.GetText() == "h", "up recalls history");
+    Buffer.Next();
+    Check(Buffer.GetText() == "draft", "down restores the draft");
+    Buffer.Clear();
+    Buffer.Insert("/he");
+    Check(Buffer.Complete(Rui::CommandNames()).empty() && Buffer.GetText() == "/help", "tab completes");
+    Buffer.Clear();
+    Buffer.Insert("/c");
+    Check(Buffer.Complete(Rui::CommandNames()).size() > 1, "tab lists several matches");
+
+    Rui::HomeInfo Home;
+    Home.Version = "0.1.0";
+    Home.ModelName = std::string(200, 'm');
+    Home.UserName = "Ahmed-Elmustafa";
+    Rui::PromptInfo Prompt;
+    Prompt.Input = std::string(300, 'x');
+    Prompt.Cursor = Prompt.Input.size();
+    for (int Columns = 40; Columns <= 160; ++Columns)
+    {
+        for (const std::string& Line : Rui::BuildHomeScreen(Home, Columns, false))
+        {
+            Check(Rui::DisplayWidth(Line) <= Columns, "home screen fits");
+        }
+        const auto View = Rui::BuildPrompt(Prompt, Columns, false);
+        for (const std::string& Line : View.Lines)
+        {
+            Check(Rui::DisplayWidth(Line) <= Columns, "prompt fits");
+        }
+        Check(View.CursorColumn < Columns, "cursor stays visible");
+    }
     return Rui::Testing::Finish();
 }
