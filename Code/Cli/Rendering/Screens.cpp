@@ -86,6 +86,101 @@ void DrawStatus(Canvas& Screen, int Column, int Row, int Width, const SystemStat
     }
 }
 
+std::size_t GlyphSize(std::string_view Text, std::size_t Offset)
+{
+    const auto Lead = static_cast<unsigned char>(Text[Offset]);
+    const std::size_t Length = Lead >= 0xF0 ? 4 : Lead >= 0xE0 ? 3 : Lead >= 0xC0 ? 2 : 1;
+    return std::min(Length, Text.size() - Offset);
+}
+
+bool IsWhitespace(char Character)
+{
+    return Character == ' ' || Character == '\t' || Character == '\r' || Character == '\n';
+}
+
+std::vector<std::string> WrapMessage(std::string_view Text, int MaximumWidth)
+{
+    std::vector<std::string> Lines;
+    std::string Current;
+    int CurrentWidth = 0;
+    const auto FinishLine = [&]()
+    {
+        Lines.push_back(std::move(Current));
+        Current.clear();
+        CurrentWidth = 0;
+    };
+
+    std::size_t Offset = 0;
+    while (Offset < Text.size())
+    {
+        if (Text[Offset] == '\n')
+        {
+            FinishLine();
+            ++Offset;
+            continue;
+        }
+        if (IsWhitespace(Text[Offset]))
+        {
+            ++Offset;
+            continue;
+        }
+
+        const std::size_t Start = Offset;
+        while (Offset < Text.size() && !IsWhitespace(Text[Offset]))
+        {
+            Offset += GlyphSize(Text, Offset);
+        }
+        const std::string_view Word = Text.substr(Start, Offset - Start);
+        const int WordWidth = DisplayWidth(Word);
+        const int SpaceWidth = Current.empty() ? 0 : 1;
+        if (WordWidth <= MaximumWidth)
+        {
+            if (!Current.empty() && CurrentWidth + SpaceWidth + WordWidth > MaximumWidth)
+            {
+                FinishLine();
+            }
+            else if (SpaceWidth != 0)
+            {
+                Current += ' ';
+                ++CurrentWidth;
+            }
+            Current.append(Word);
+            CurrentWidth += WordWidth;
+            continue;
+        }
+
+        if (!Current.empty())
+        {
+            FinishLine();
+        }
+        std::size_t GlyphOffset = 0;
+        while (GlyphOffset < Word.size())
+        {
+            const std::size_t Length = GlyphSize(Word, GlyphOffset);
+            const std::string_view Glyph = Word.substr(GlyphOffset, Length);
+            const int Width = DisplayWidth(Glyph);
+            if (Width > 0 && !Current.empty() && CurrentWidth + Width > MaximumWidth)
+            {
+                FinishLine();
+            }
+            Current.append(Glyph);
+            CurrentWidth += Width;
+            GlyphOffset += Length;
+        }
+    }
+
+    if (!Current.empty() || Lines.empty())
+    {
+        Lines.push_back(std::move(Current));
+    }
+    return Lines;
+}
+
+void DrawOuterFrame(Canvas& Screen, int Columns, int Rows)
+{
+    Screen.Box(0, 0, Columns, Rows, Color::Accent);
+}
+
 int DrawWelcome(Canvas& Screen, int Row, const std::string& UserName, int Columns)
 {
     Screen.Write(1, Row, "Welcome back, ", Color::Text);
@@ -137,8 +232,10 @@ std::vector<std::string> BuildHomeScreen(const HomeInfo& Info, int Columns, bool
         DrawEntries(Screen, Half + 1, Row + 3, 8, DeveloperTools);
         Screen.Horizontal(1, Row + 10, Columns - 2, Color::Border);
 
+        const int Height = Row + 11;
+        DrawOuterFrame(Screen, Columns, Height);
         auto Lines = Screen.Lines(Colored);
-        Lines.resize(static_cast<std::size_t>(Row + 11));
+        Lines.resize(static_cast<std::size_t>(Height));
         return Lines;
     }
 
@@ -159,6 +256,7 @@ std::vector<std::string> BuildHomeScreen(const HomeInfo& Info, int Columns, bool
         Screen.Write(3, Row + 1, "Developer Tools", Color::Accent);
         DrawEntries(Screen, 3, Row + 2, 8, DeveloperTools);
         Row += 8;
+        DrawOuterFrame(Screen, Columns, Row);
         auto Lines = Screen.Lines(Colored);
         Lines.resize(static_cast<std::size_t>(Row));
         return Lines;
@@ -178,9 +276,48 @@ std::vector<std::string> BuildHomeScreen(const HomeInfo& Info, int Columns, bool
     DrawEntries(Screen, 3, Row + 10, 8, DeveloperTools);
     Row += 18;
 
+    DrawOuterFrame(Screen, Columns, Row);
     auto Lines = Screen.Lines(Colored);
     Lines.resize(static_cast<std::size_t>(Row));
     return Lines;
+}
+
+std::vector<std::string> BuildUserBubble(std::string_view Text, int Columns, bool Colored)
+{
+    Columns = std::clamp(Columns, 20, MaximumColumns);
+    const int MaximumBubbleWidth = std::max(16, std::min(Columns - 4, Columns * 3 / 4));
+    int NaturalWidth = 0;
+    std::size_t LineStart = 0;
+    while (LineStart <= Text.size())
+    {
+        const std::size_t LineEnd = Text.find('\n', LineStart);
+        const std::size_t Length = LineEnd == std::string_view::npos ? Text.size() - LineStart
+                                                                     : LineEnd - LineStart;
+        NaturalWidth = std::max(NaturalWidth, DisplayWidth(Text.substr(LineStart, Length)));
+        if (LineEnd == std::string_view::npos)
+        {
+            break;
+        }
+        LineStart = LineEnd + 1;
+    }
+
+    const int BubbleWidth = std::clamp(NaturalWidth + 4, 16, MaximumBubbleWidth);
+    const int BubbleOffset = Columns - 2 - BubbleWidth;
+    const int ContentWidth = BubbleWidth - 4;
+    const std::vector<std::string> Wrapped = WrapMessage(Text, ContentWidth);
+    const int Height = static_cast<int>(Wrapped.size()) + 2;
+
+    Canvas Screen(Columns, Height);
+    Screen.Vertical(0, 0, Height, Color::Accent);
+    Screen.Vertical(Columns - 1, 0, Height, Color::Accent);
+    Screen.Box(BubbleOffset, 0, BubbleWidth, Height, Color::Accent);
+    Screen.Write(BubbleOffset + 2, 0, " You ", Color::Accent);
+    for (std::size_t Index = 0; Index < Wrapped.size(); ++Index)
+    {
+        Screen.Write(BubbleOffset + 2, static_cast<int>(Index) + 1,
+                     Wrapped[Index], Color::Text);
+    }
+    return Screen.Lines(Colored);
 }
 
 PromptView BuildPrompt(const PromptInfo& Info, int Columns, bool Colored)
@@ -263,10 +400,11 @@ PromptView BuildPrompt(const PromptInfo& Info, int Columns, bool Colored)
             Screen.Write(BrandColumn, 5, Brand, Color::Accent);
         }
     }
-    if (Columns >= 70)
-    {
-        Screen.Write(Columns - 1, 6, "", Color::Dim);
-    }
+    Screen.Vertical(0, 0, 7, Color::Accent);
+    Screen.Vertical(Columns - 1, 0, 7, Color::Accent);
+    Screen.Horizontal(1, 6, Columns - 2, Color::Accent);
+    Screen.Write(0, 6, DetectUnicodeTerminal() ? "\xE2\x95\xB0" : "+", Color::Accent);
+    Screen.Write(Columns - 1, 6, DetectUnicodeTerminal() ? "\xE2\x95\xAF" : "+", Color::Accent);
 
     PromptView View;
     View.Lines = Screen.Lines(Colored);

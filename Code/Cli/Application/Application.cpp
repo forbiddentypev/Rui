@@ -41,7 +41,19 @@ void ShowHistory(const Renderer& Output, const std::vector<ChatMessage>& History
 {
     for (const ChatMessage& Message : History)
     {
-        Output.ShowLine(std::string(RoleLabel(Message.Role)) + SanitizeChatText(Message.Content));
+        const std::string Text = SanitizeChatText(Message.Content);
+        if (Message.Role == MessageRole::User)
+        {
+            Output.ShowUserMessage(Text);
+        }
+        else if (Message.Role == MessageRole::Assistant)
+        {
+            Output.ShowAssistantMessage(Text);
+        }
+        else
+        {
+            Output.ShowLine(std::string(RoleLabel(Message.Role)) + Text);
+        }
     }
 }
 
@@ -104,8 +116,8 @@ int RunInteractive(const std::string& Url)
     const char* Terminal = std::getenv("TERM");
     const bool Interactive = isatty(STDIN_FILENO) != 0 && isatty(STDOUT_FILENO) != 0 &&
                              (Terminal == nullptr || std::string_view(Terminal) != "dumb");
-    const bool Colored = std::getenv("NO_COLOR") == nullptr;
-    const Renderer Output(std::cout);
+    const bool Colored = Interactive && std::getenv("NO_COLOR") == nullptr;
+    const Renderer Output(std::cout, Colored, Interactive);
     if (!Interactive)
     {
         Output.ShowBanner(GetVersion());
@@ -221,7 +233,7 @@ int RunInteractive(const std::string& Url)
             Line = *Entered;
             if (!Line.empty())
             {
-                Output.ShowLine("> " + SanitizeChatText(Line));
+                Output.ShowUserMessage(SanitizeChatText(Line));
             }
         }
         else

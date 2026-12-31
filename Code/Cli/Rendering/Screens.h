@@ -35,6 +35,7 @@ struct PromptView
 };
 
 std::vector<std::string> BuildHomeScreen(const HomeInfo& Info, int Columns, bool Colored);
+std::vector<std::string> BuildUserBubble(std::string_view Text, int Columns, bool Colored);
 PromptView BuildPrompt(const PromptInfo& Info, int Columns, bool Colored);
 
 }
