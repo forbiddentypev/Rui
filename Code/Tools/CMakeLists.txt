@@ -1,4 +1,5 @@
-add_library(WrydenTools STATIC Tools.h)
-set_target_properties(WrydenTools PROPERTIES LINKER_LANGUAGE CXX)
+add_library(WrydenTools STATIC
+    Registry/ToolRegistry.cpp
+)
 WrydenConfigureTarget(WrydenTools)
 target_link_libraries(WrydenTools PUBLIC WrydenCore WrydenPermissions)

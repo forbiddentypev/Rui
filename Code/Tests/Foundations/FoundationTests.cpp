@@ -1,0 +1,92 @@
+#include <PCH/PCH.h>
+
+#include <Memory/Memory.h>
+#include <Personality/Personality.h>
+#include <Permissions/Permissions.h>
+#include <Skills/Skills.h>
+#include <Tools/Tools.h>
+
+#include "Tests/Support/Check.h"
+
+namespace
+{
+
+std::filesystem::path MakeTempDirectory(std::string_view Name)
+{
+    const auto Unique = std::chrono::steady_clock::now().time_since_epoch().count();
+    auto Path = std::filesystem::temp_directory_path() /
+                (std::string(Name) + "-" + std::to_string(Unique));
+    std::filesystem::create_directories(Path);
+    return Path;
+}
+
+}
+
+int main()
+{
+    using Wryden::Testing::Check;
+
+    const auto Temp = MakeTempDirectory("WrydenFoundationTests");
+    const auto MemoryDirectory = Temp / "Memory";
+    Wryden::MemoryStore Memories(MemoryDirectory);
+    std::string Error;
+    Check(Memories.Add("prefers concise answers", Error) && Error.empty(),
+          "memory can be persisted");
+    const auto MemoriesFound = Memories.Retrieve("concise", 5, Error);
+    Check(Error.empty() && MemoriesFound.size() == 1 &&
+          MemoriesFound[0].Text == "prefers concise answers",
+          "memory retrieval finds relevant entries");
+
+    Wryden::PersonalityProfile Personality(Temp / "Config");
+    Check(Personality.Save("Be direct and practical.", Error) && Error.empty(),
+          "personality configuration can be saved");
+    std::string Instructions;
+    Check(Personality.Load(Instructions, Error) && Error.empty() &&
+          Instructions == "Be direct and practical.",
+          "personality configuration can be loaded");
+
+    Wryden::PermissionPolicy Permissions(Temp / "Config/permissions.json");
+    Check(Permissions.Load(Error) && Error.empty(),
+          "permissions configuration loads safely");
+    Check(Permissions.Decide("shell") == Wryden::PermissionDecision::Ask,
+          "unknown operations require approval");
+    Check(Permissions.Set("shell", Wryden::PermissionDecision::Allow, Error),
+          "permission decisions can be persisted");
+    Check(Permissions.Decide("shell") == Wryden::PermissionDecision::Allow,
+          "persisted allow decisions are applied");
+
+    Wryden::ToolRegistry Tools(Permissions);
+    Check(Tools.Register({"echo", "Return input"}, [](std::string_view Input)
+                         {
+                             return Wryden::ToolResult{true, std::string(Input), {}};
+                         }, Error),
+          "tools can be registered");
+    Check(Permissions.Set("echo", Wryden::PermissionDecision::Allow, Error),
+          "tool permissions can be allowed");
+    const auto Allowed = Tools.Execute("echo", "hello", Error);
+    Check(Allowed.Succeeded && Allowed.Output == "hello" && Error.empty(),
+          "allowed tools execute and return results");
+    Check(Permissions.Set("echo", Wryden::PermissionDecision::Deny, Error),
+          "tool permissions can be denied");
+    const auto Denied = Tools.Execute("echo", "hello", Error);
+    Check(!Denied.Succeeded && !Error.empty(),
+          "denied tools cannot execute");
+
+    const auto SkillsDirectory = Temp / "Skills";
+    std::filesystem::create_directories(SkillsDirectory / "review");
+    std::ofstream(SkillsDirectory / "review/skill.json")
+        << R"({"name":"review","description":"Review changes"})";
+    std::ofstream(SkillsDirectory / "review/instructions.md")
+        << "Check correctness and architecture.";
+    Wryden::SkillLoader Skills(SkillsDirectory);
+    const auto Available = Skills.Discover(Error);
+    Check(Error.empty() && Available.size() == 1 && Available[0].Name == "review",
+          "skills are discovered from installed skill metadata");
+    std::string SkillInstructions;
+    Check(Skills.Load("review", SkillInstructions, Error) &&
+          SkillInstructions == "Check correctness and architecture.",
+          "skill instructions can be loaded");
+
+    std::filesystem::remove_all(Temp);
+    return Wryden::Testing::Finish();
+}

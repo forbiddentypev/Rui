@@ -1,4 +1,6 @@
-add_library(WrydenPersonality STATIC Personality.h)
-set_target_properties(WrydenPersonality PROPERTIES LINKER_LANGUAGE CXX)
+add_library(WrydenPersonality STATIC
+    Profiles/PersonalityProfile.cpp
+)
 WrydenConfigureTarget(WrydenPersonality)
+target_include_directories(WrydenPersonality SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/ThirdParty")
 target_link_libraries(WrydenPersonality PUBLIC WrydenCore)

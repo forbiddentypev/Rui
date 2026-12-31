@@ -38,6 +38,20 @@ int main()
     const auto Missing = Wryden::GetDataDirectory();
     Check(!Missing.Succeeded && !Missing.Error.empty(), "missing paths report an error");
 
+    const Wryden::DataDirectory Separate("/tmp/wryden-config",
+                                         "/tmp/wryden-data",
+                                         "/tmp/wryden-cache");
+    Check(Separate.Config() == "/tmp/wryden-config" &&
+          Separate.Data() == "/tmp/wryden-data" &&
+          Separate.Cache() == "/tmp/wryden-cache",
+          "configuration, persistent data and cache are separated");
+    Check(Separate.Chats() == "/tmp/wryden-data/Chats" &&
+          Separate.Memory() == "/tmp/wryden-data/Memory" &&
+          Separate.Models() == "/tmp/wryden-data/Models" &&
+          Separate.Skills() == "/tmp/wryden-data/Skills" &&
+          Separate.Tools() == "/tmp/wryden-data/Tools",
+          "persistent storage category paths are resolved centrally");
+
     if (!OldHome.empty())
     {
         setenv("HOME", OldHome.c_str(), 1);

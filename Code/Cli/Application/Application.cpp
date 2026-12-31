@@ -129,16 +129,20 @@ int RunInteractive(const std::string& Url)
         std::cerr << Data.Error << '\n';
         return 1;
     }
-    ChatSessionManager Chats(Data.Path);
+    WrydenApplication Wryden(DataDirectory(Data.Path), Url);
+    std::string InitializationError;
+    if (!Wryden.Initialize(InitializationError))
+    {
+        std::cerr << InitializationError << '\n';
+        return 1;
+    }
     std::vector<std::string> ListedIds;
 
-    LlamaCppClient Model(Url);
-    AgentLoop Agent(Model, Chats, [&](std::string_view Error) { Output.ShowLine(Error); });
     std::string ModelName;
     bool Online = false;
     const auto CheckModel = [&]()
     {
-        const auto Info = Model.GetInfo();
+        const auto Info = Wryden.GetModelInfo();
         Online = Info.has_value();
         ModelName = !Info ? "" : Info->Name.empty() ? Url : std::filesystem::path(Info->Name).filename().string();
     };
@@ -189,7 +193,7 @@ int RunInteractive(const std::string& Url)
     const auto ShowChats = [&]()
     {
         std::string Error;
-        const auto Summaries = Chats.List(Error);
+        const auto Summaries = Wryden.ListChats(Error);
         if (!Error.empty())
         {
             Output.ShowLine("Could not list chats: " + Error);
@@ -253,7 +257,7 @@ int RunInteractive(const std::string& Url)
         }
         if (Result.ClearHistory)
         {
-            Agent.StartNewChat();
+            Wryden.StartNewChat();
         }
         if (Result.ShowStatus)
         {
@@ -275,20 +279,16 @@ int RunInteractive(const std::string& Url)
             {
                 Output.ShowLine("No chat with that number. Run /chats first.");
             }
-            else if (!Chats.GetStorage().Exists(ListedIds[Index - 1]))
-            {
-                Output.ShowLine("That chat no longer exists. Run /chats first.");
-            }
             else
             {
                 std::string Error;
-                if (!Agent.OpenChat(ListedIds[Index - 1], Error))
+                if (!Wryden.OpenChat(ListedIds[Index - 1], Error))
                 {
                     Output.ShowLine("Could not open chat: " + Error);
                 }
                 else
                 {
-                    ShowHistory(Output, Agent.GetHistory());
+                    ShowHistory(Output, Wryden.GetHistory());
                 }
             }
         }
@@ -308,7 +308,7 @@ int RunInteractive(const std::string& Url)
                 if (Answered && Trim(Confirmation) == "y")
                 {
                     std::string Error;
-                    if (!Chats.Delete(ListedIds[Index - 1], Error))
+                    if (!Wryden.DeleteChat(ListedIds[Index - 1], Error))
                     {
                         Output.ShowLine("Could not delete chat: " + Error);
                     }
@@ -339,7 +339,7 @@ int RunInteractive(const std::string& Url)
             const InterruptScope Interrupt;
             MotionAnimator Activity(Output, Interactive, Colored, Online);
             Activity.Start();
-            const GenerationResult Reply = Agent.Respond(
+            auto Operation = Wryden.Submit(
                 Result.Message,
                 [&](std::string_view Token) { Output.ShowToken(Token); },
                 Interrupt.GetFlag(),
@@ -363,6 +363,7 @@ int RunInteractive(const std::string& Url)
                         break;
                     }
                 });
+            const GenerationResult Reply = Operation.Wait();
             Activity.Finish();
             Output.FinishResponse();
             if (Reply.Succeeded != Online && !Reply.Cancelled)

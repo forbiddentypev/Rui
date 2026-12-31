@@ -1,4 +1,5 @@
 add_library(WrydenAgent STATIC
+    Application/WrydenApplication.cpp
     Context/ContextBuilder.cpp
     Loop/AgentLoop.cpp
 )
