@@ -109,19 +109,46 @@ int main()
 
     std::ostringstream ResponseOutput;
     Wryden::Renderer ResponseRenderer(ResponseOutput);
-    ResponseRenderer.ShowToken("last words");
+    ResponseRenderer.ShowToken("last words\ncontinued");
     ResponseRenderer.FinishResponse();
     ResponseRenderer.ShowPrompt();
-    Check(ResponseOutput.str().ends_with("last words\nwryden> "),
-          "the next prompt starts below the final response line");
+    const std::string Rail = Wryden::DetectUnicodeTerminal() ? "\xE2\x94\x82" : "|";
+    Check(ResponseOutput.str().ends_with(Rail + "    last words\n" + Rail + "    continued\nwryden> "),
+          "streamed response lines stay indented and the next prompt follows them");
 
     std::ostringstream NewlineResponseOutput;
     Wryden::Renderer NewlineResponseRenderer(NewlineResponseOutput);
     NewlineResponseRenderer.ShowToken("answer\n");
     NewlineResponseRenderer.FinishResponse();
     NewlineResponseRenderer.ShowPrompt();
-    Check(NewlineResponseOutput.str() == "answer\nwryden> ",
+    Check(NewlineResponseOutput.str() == Rail + "    answer\nwryden> ",
           "response finalization does not add an extra blank line");
+
+    std::ostringstream ColoredResponseOutput;
+    Wryden::Renderer ColoredResponseRenderer(ColoredResponseOutput, true, true);
+    ColoredResponseRenderer.ShowAssistantMessage("white response");
+    const int ResponseRailColumn = std::clamp(Wryden::TerminalColumns() - 1, 20, 160);
+    Check(ColoredResponseOutput.str().find("\x1b[38;2;216;216;242m") != std::string::npos &&
+              ColoredResponseOutput.str().find("\x1b[s\x1b[" + std::to_string(ResponseRailColumn) + "G") !=
+                  std::string::npos,
+          "assistant text remains light inside the responsive teal frame");
+
+    std::ostringstream WrappedResponseOutput;
+    Wryden::Renderer WrappedResponseRenderer(WrappedResponseOutput);
+    WrappedResponseRenderer.ShowAssistantMessage(std::string(500, 'x'));
+    const std::string WrappedResponse = WrappedResponseOutput.str();
+    const int ResponseWidth = std::clamp(Wryden::TerminalColumns() - 1, 20, 160);
+    std::size_t LineStart = 0;
+    while (LineStart < WrappedResponse.size())
+    {
+        const std::size_t LineEnd = WrappedResponse.find('\n', LineStart);
+        const std::string_view Line(WrappedResponse.data() + LineStart,
+                                    (LineEnd == std::string::npos ? WrappedResponse.size() : LineEnd) -
+                                        LineStart);
+        Check(Wryden::DisplayWidth(Line) <= ResponseWidth,
+              "assistant response wrapping stays within the terminal width");
+        LineStart = LineEnd == std::string::npos ? WrappedResponse.size() : LineEnd + 1;
+    }
 
     Wryden::LineBuffer Buffer;
     Buffer.Insert("h\xC3\xA9");
@@ -147,17 +174,48 @@ int main()
     Wryden::PromptInfo Prompt;
     Prompt.Input = std::string(300, 'x');
     Prompt.Cursor = Prompt.Input.size();
+    const std::string FrameEdge = Wryden::DetectUnicodeTerminal() ? "\xE2\x95\xAD" : "+";
+    const std::string FrameEnd = Wryden::DetectUnicodeTerminal() ? "\xE2\x95\xAE" : "+";
+    const auto Bubble = Wryden::BuildUserBubble(std::string(120, 'x'), 32, false);
+    const std::size_t BubbleLeft = Bubble.front().find(FrameEdge);
+    const std::size_t BubbleRight = Bubble.front().rfind(FrameEnd);
+    Check(Bubble.size() > 5 && Bubble.front().starts_with(Rail) && BubbleLeft > 0 &&
+              BubbleRight > BubbleLeft && Bubble.front().ends_with(Rail),
+          "user messages render inside a rounded, framed bubble");
+    const auto ShortBubble = Wryden::BuildUserBubble("Hi", 40, false);
+    Check(ShortBubble.front().find(FrameEdge) > 20,
+          "short user messages stay in compact, right-aligned bubbles");
+    const auto ColoredBubble = Wryden::BuildUserBubble("white text", 32, true);
+    std::string ColoredBubbleText;
+    for (const std::string& Line : ColoredBubble)
+    {
+        ColoredBubbleText += Line;
+    }
+    Check(ColoredBubbleText.find("\x1b[38;2;37;143;145m") != std::string::npos &&
+              ColoredBubbleText.find("\x1b[38;2;216;216;242m") != std::string::npos,
+          "user bubble edges are teal and message text remains light");
+    for (const std::string& Line : Bubble)
+    {
+        Check(Wryden::DisplayWidth(Line) <= 32, "user message bubble wraps within its terminal width");
+    }
+
     for (int Columns = 20; Columns <= 160; ++Columns)
     {
         for (const std::string& Line : Wryden::BuildHomeScreen(Home, Columns, false))
         {
             Check(Wryden::DisplayWidth(Line) <= Columns, "home screen fits");
         }
+        for (const std::string& Line : Wryden::BuildUserBubble("Responsive user message", Columns, false))
+        {
+            Check(Wryden::DisplayWidth(Line) <= Columns, "user bubble fits");
+        }
         const auto View = Wryden::BuildPrompt(Prompt, Columns, false);
         for (const std::string& Line : View.Lines)
         {
             Check(Wryden::DisplayWidth(Line) <= Columns, "prompt fits");
         }
+        Check(View.Lines.front().starts_with(Rail) && View.Lines.front().ends_with(Rail),
+              "prompt continues the responsive side frame");
         Check(View.CursorColumn < Columns, "cursor stays visible");
     }
     return Wryden::Testing::Finish();
