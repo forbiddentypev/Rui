@@ -352,6 +352,7 @@ int RunInteractive(const std::string& Url)
                     }
                 });
             Activity.Finish();
+            Output.FinishResponse();
             if (Reply.Succeeded != Online && !Reply.Cancelled)
             {
                 CheckModel();
