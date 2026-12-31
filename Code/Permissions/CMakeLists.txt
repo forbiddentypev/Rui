@@ -1,4 +1,6 @@
-add_library(WrydenPermissions STATIC Permissions.h)
-set_target_properties(WrydenPermissions PROPERTIES LINKER_LANGUAGE CXX)
+add_library(WrydenPermissions STATIC
+    Policy/PermissionPolicy.cpp
+)
 WrydenConfigureTarget(WrydenPermissions)
+target_include_directories(WrydenPermissions SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/ThirdParty")
 target_link_libraries(WrydenPermissions PUBLIC WrydenCore)

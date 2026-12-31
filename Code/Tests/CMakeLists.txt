@@ -10,6 +10,7 @@ WrydenAddTest(CliTests Cli/CommandTests.cpp WrydenCli)
 WrydenAddTest(AgentTests Agent/AgentTests.cpp WrydenAgent)
 WrydenAddTest(ChatsTests Chats/ChatStorageTests.cpp WrydenChats)
 WrydenAddTest(ModelTests Models/LlamaCppTests.cpp WrydenModels)
+WrydenAddTest(FoundationTests Foundations/FoundationTests.cpp "WrydenAgent;WrydenMemory;WrydenPersonality;WrydenPermissions;WrydenSkills;WrydenTools")
 target_include_directories(WrydenModelTests SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/ThirdParty")
 
 # Compile every umbrella header on its own.

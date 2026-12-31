@@ -66,7 +66,18 @@ GenerationResult AgentLoop::Respond(std::string_view Input,
     const ChatMessage Question{MessageRole::User, std::string(Input)};
     SaveMessage(Question);
     History.push_back(Question);
-    const std::vector<ChatMessage> Context = BuildContext(History, ContextLength);
+    std::vector<ChatMessage> WithInstructions = History;
+    if (!PersonalityInstructions.empty())
+    {
+        WithInstructions.insert(WithInstructions.begin(),
+                                {MessageRole::System, "Personality: " + PersonalityInstructions});
+    }
+    if (!SkillInstructions.empty())
+    {
+        WithInstructions.insert(WithInstructions.begin(),
+                                {MessageRole::System, "Skills:\n" + SkillInstructions});
+    }
+    const std::vector<ChatMessage> Context = BuildContext(WithInstructions, ContextLength);
     if (OnProgress)
     {
         OnProgress(AgentProgress::WaitingForModel);
@@ -119,6 +130,21 @@ const std::vector<ChatMessage>& AgentLoop::GetHistory() const
 const std::string& AgentLoop::GetChatId() const
 {
     return ActiveId;
+}
+
+void AgentLoop::SetPersonalityInstructions(std::string Instructions)
+{
+    PersonalityInstructions = std::move(Instructions);
+}
+
+void AgentLoop::SetSkillInstructions(std::string Instructions)
+{
+    SkillInstructions = std::move(Instructions);
+}
+
+void AgentLoop::SetToolRegistry(ToolRegistry* Registry)
+{
+    Tools = Registry;
 }
 
 }

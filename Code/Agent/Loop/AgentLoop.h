@@ -4,6 +4,9 @@
 
 #include <Chats/Chats.h>
 #include <Models/Models.h>
+#include <Personality/Personality.h>
+#include <Skills/Skills.h>
+#include <Tools/Tools.h>
 
 namespace Wryden
 {
@@ -36,6 +39,9 @@ public:
                              const ProgressCallback& OnProgress = {});
     const std::vector<ChatMessage>& GetHistory() const;
     const std::string& GetChatId() const;
+    void SetPersonalityInstructions(std::string Instructions);
+    void SetSkillInstructions(std::string Instructions);
+    void SetToolRegistry(ToolRegistry* Registry);
 
 private:
     void SaveMessage(const ChatMessage& Message);
@@ -46,6 +52,9 @@ private:
     std::string ActiveId;
     std::vector<ChatMessage> History;
     std::size_t ContextLength = 0;
+    std::string PersonalityInstructions;
+    std::string SkillInstructions;
+    ToolRegistry* Tools = nullptr;
 };
 
 }

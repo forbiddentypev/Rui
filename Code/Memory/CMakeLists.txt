@@ -1,4 +1,6 @@
-add_library(WrydenMemory STATIC Memory.h)
-set_target_properties(WrydenMemory PROPERTIES LINKER_LANGUAGE CXX)
+add_library(WrydenMemory STATIC
+    Storage/MemoryStore.cpp
+)
 WrydenConfigureTarget(WrydenMemory)
+target_include_directories(WrydenMemory SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/ThirdParty")
 target_link_libraries(WrydenMemory PUBLIC WrydenCore)

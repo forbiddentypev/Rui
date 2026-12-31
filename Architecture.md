@@ -353,4 +353,22 @@ Wryden uses PascalCase for project-owned directories, files and identifiers. Too
 - `UI` and `Plugins` are future systems. They are added only when a task requires them.
 - New systems follow the same directory, umbrella, PCH and naming rules.
 - Wryden evolves through practical implementation, not speculative infrastructure.
+
+## 13. Application Boundary
+
+`WrydenApplication` owns application-independent composition and exposes chat, streaming,
+cancellation, status, configuration and error operations without depending on `Cli`.
+Applications construct `DataDirectory`, model configuration and `WrydenApplication`;
+`Cli` consumes the same boundary.
+
+## 14. Storage Contract
+
+`Core::DataDirectory` separates configuration, persistent data and cache roots.
+`config/` contains settings and profiles, `data/` contains chats, memories, skills,
+models and tools, and `cache/` contains regeneratable temporary and index data.
+
+Flatpak installations use XDG configuration, data and cache roots and may use
+`com.artnae.wryden` as the application identity. Android integrations provide private
+application storage roots through `WRYDEN_ANDROID_FILES`, `WRYDEN_ANDROID_CONFIG`
+and `WRYDEN_ANDROID_CACHE`; platform-specific Android APIs must not enter Core.
  

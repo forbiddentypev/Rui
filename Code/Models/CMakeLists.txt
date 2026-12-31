@@ -1,6 +1,7 @@
 find_package(Threads REQUIRED)
 
 add_library(WrydenModels STATIC
+    Interface/ModelClient.cpp
     LlamaCpp/LlamaCppClient.cpp
     LlamaCpp/StreamParser.cpp
 )

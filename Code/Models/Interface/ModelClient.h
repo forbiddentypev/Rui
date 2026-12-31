@@ -22,6 +22,21 @@ struct GenerationResult
 
 using TokenCallback = std::function<void(std::string_view)>;
 
+class GenerationHandle
+{
+public:
+    GenerationHandle() = default;
+    GenerationHandle(std::shared_future<GenerationResult> Result,
+                     std::shared_ptr<std::atomic<bool>> CancelFlag);
+    bool Valid() const;
+    GenerationResult Wait() const;
+    void Cancel();
+
+private:
+    std::shared_future<GenerationResult> Future;
+    std::shared_ptr<std::atomic<bool>> CancelFlag;
+};
+
 // The contract every model adapter implements.
 class ModelClient
 {
@@ -35,6 +50,9 @@ public:
     virtual GenerationResult Generate(const std::vector<ChatMessage>& Messages,
                                       const TokenCallback& OnToken,
                                       const std::atomic<bool>& Cancel) = 0;
+
+    virtual GenerationHandle GenerateAsync(const std::vector<ChatMessage>& Messages,
+                                           const TokenCallback& OnToken);
 };
 
 }
