@@ -6,9 +6,9 @@
  
 Rui is a native, lightweight, modular AI agent written in C++, used primarily through its CLI.
  
-Rui is the agent. Alaitake, a separate project, is the language model intended to be its brain.
+Rui is the agent. Ysolenne, a separate project, is the language model intended to be its brain.
  
-| Rui owns | Alaitake owns |
+| Rui owns | Ysolenne owns |
 | --- | --- |
 | Memory, personality, chats | Tensors, neural network, autograd |
 | CLI, skills, tools, permissions | Transformer architecture and tokenizer |
@@ -89,7 +89,7 @@ Rui/
 │   ├── CMakeLists.txt
 │   ├── PCH/           Precompiled header
 │   ├── Core/          Errors, Config, Log, Messages
-│   ├── Models/        Interface, LlamaCpp, Alaitake
+│   ├── Models/        Interface, LlamaCpp, Ysolenne
 │   ├── Agent/         Main loop, context
 │   ├── Chats/
 │   ├── Memory/
