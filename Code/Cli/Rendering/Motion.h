@@ -75,7 +75,7 @@ public:
     void Start();
     void Update(MotionPhase Phase);
     void BeginStreaming();
-    void Finish(bool Succeeded, bool Cancelled);
+    void Finish();
 
 private:
     void Run();
@@ -87,12 +87,12 @@ private:
     bool Colored;
     bool Started = false;
     bool StreamingStarted = false;
+    bool Visible = false;
     std::atomic<bool> Running = false;
     std::mutex StateMutex;
     std::thread Worker;
     MotionController Motion;
-    std::vector<MotionStep> Steps;
-    std::string Activity = "thinking";
+    std::string Activity;
 };
 
 bool DetectUnicodeTerminal();

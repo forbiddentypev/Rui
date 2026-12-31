@@ -36,7 +36,7 @@ bool EnvironmentEnabled(const char* Name)
 
 int ActivityColumns()
 {
-    return std::max(std::min(TerminalColumns() - 1, 160), 10);
+    return std::max(std::min(TerminalColumns() - 1, 160), 1);
 }
 
 }
@@ -168,38 +168,21 @@ MotionAnimator::MotionAnimator(const Renderer& Target, bool IsEnabled, bool UseC
     , Enabled(IsEnabled)
     , Colored(UseColor)
     , Motion(DetectReducedMotion())
-    , Steps{{"Preparing request", MotionStepState::Active},
-            {"Waiting for model", MotionStepState::Pending},
-            {"Receiving response", MotionStepState::Pending}}
 {
 }
 
 MotionAnimator::~MotionAnimator()
 {
     StopWorker();
-    if (Started)
+    if (Visible)
     {
-        Output.FinishActivity();
+        Output.ClearActivity();
     }
 }
 
 void MotionAnimator::Start()
 {
-    if (!Enabled || Started)
-    {
-        return;
-    }
     Started = true;
-    Running = true;
-    {
-        const std::lock_guard Lock(StateMutex);
-        Motion.SetState(MotionState::Thinking);
-        Output.ShowActivityFrame(BuildLines());
-    }
-    if (!Motion.IsReducedMotion())
-    {
-        Worker = std::thread([this] { Run(); });
-    }
 }
 
 void MotionAnimator::Update(MotionPhase Phase)
@@ -208,39 +191,47 @@ void MotionAnimator::Update(MotionPhase Phase)
     {
         return;
     }
-    const std::lock_guard Lock(StateMutex);
+    StopWorker();
+    if (Phase == MotionPhase::Preparing)
+    {
+        if (Visible)
+        {
+            Output.ClearActivity();
+            Visible = false;
+        }
+        Activity.clear();
+        return;
+    }
+
+    MotionState NextState = MotionState::Thinking;
     switch (Phase)
     {
     case MotionPhase::Preparing:
-        Motion.SetState(MotionState::Thinking);
-        Steps[0].State = MotionStepState::Active;
-        Steps[1].State = MotionStepState::Pending;
-        Steps[2].State = MotionStepState::Pending;
-        Activity = "preparing";
-        break;
+        return;
     case MotionPhase::WaitingForModel:
-        Motion.SetState(MotionState::Thinking);
-        Steps[0].State = MotionStepState::Complete;
-        Steps[1].State = MotionStepState::Active;
-        Steps[2].State = MotionStepState::Pending;
-        Activity = "thinking";
+        NextState = MotionState::Thinking;
+        Activity = "Thinking";
         break;
     case MotionPhase::Tool:
-        Motion.SetState(MotionState::Tool);
-        Steps[0].State = MotionStepState::Complete;
-        Steps[1].State = MotionStepState::Active;
-        Steps[2].State = MotionStepState::Pending;
-        Activity = "checking status";
+        NextState = MotionState::Tool;
+        Activity = "Checking status";
         break;
     case MotionPhase::Responding:
-        Motion.SetState(MotionState::Responding);
-        Steps[0].State = MotionStepState::Complete;
-        Steps[1].State = MotionStepState::Complete;
-        Steps[2].State = MotionStepState::Active;
-        Activity = "responding";
+        NextState = MotionState::Responding;
+        Activity = "Receiving response";
         break;
     }
-    Output.ShowActivityFrame(BuildLines());
+    {
+        const std::lock_guard Lock(StateMutex);
+        Motion.SetState(NextState);
+        Output.ShowActivityFrame(BuildLines());
+        Visible = true;
+    }
+    if (Phase != MotionPhase::Responding && !Motion.IsReducedMotion())
+    {
+        Running = true;
+        Worker = std::thread([this] { Run(); });
+    }
 }
 
 void MotionAnimator::BeginStreaming()
@@ -250,48 +241,25 @@ void MotionAnimator::BeginStreaming()
         return;
     }
     StopWorker();
-    Output.FinishActivity();
+    if (Visible)
+    {
+        Output.ClearActivity();
+        Visible = false;
+    }
     StreamingStarted = true;
 }
 
-void MotionAnimator::Finish(bool Succeeded, bool Cancelled)
+void MotionAnimator::Finish()
 {
     StopWorker();
-    if (!Enabled)
+    if (Visible)
     {
-        Output.ShowLine("");
-        Started = false;
-        return;
+        Output.ClearActivity();
+        Visible = false;
     }
-    if (!Started)
-    {
-        return;
-    }
-
-    if (StreamingStarted)
-    {
-        Output.ShowLine("");
-    }
-
-    {
-        const std::lock_guard Lock(StateMutex);
-        Motion.SetState(MotionState::Idle);
-        Activity = Succeeded ? "response ready" : Cancelled ? "stopped" : "request failed";
-        for (MotionStep& Step : Steps)
-        {
-            if (Succeeded)
-            {
-                Step.State = MotionStepState::Complete;
-            }
-            else if (Step.State == MotionStepState::Active)
-            {
-                Step.State = Cancelled ? MotionStepState::Cancelled : MotionStepState::Failed;
-            }
-        }
-        Output.ShowActivityFrame(BuildLines());
-    }
-    Output.FinishActivity();
     Started = false;
+    StreamingStarted = false;
+    Motion.Reset();
 }
 
 void MotionAnimator::Run()
@@ -314,24 +282,17 @@ void MotionAnimator::Run()
 std::vector<std::string> MotionAnimator::BuildLines() const
 {
     const int Columns = ActivityColumns();
-    Canvas Screen(Columns, 4);
-    Screen.Write(0, 0, Motion.GeometricFrame(), Color::Accent);
-    Screen.Write(2, 0, "Wryden", Color::Accent);
-    Screen.Write(10, 0, Motion.ThinkingFrame(), Color::Accent);
-    Screen.Write(12, 0, Activity);
-
-    const bool Compact = Columns < 46;
-    const std::array<std::string_view, 3> Labels =
-        Activity == "checking status"
-            ? Compact ? std::array<std::string_view, 3>{"Prepare", "Check model", "Dashboard"}
-                      : std::array<std::string_view, 3>{"Preparing status", "Checking model", "Refreshing dashboard"}
-        : Compact ? std::array<std::string_view, 3>{"Prepare", "Model", "Reply"}
-                  : std::array<std::string_view, 3>{"Preparing request", "Waiting for model", "Receiving response"};
-    for (std::size_t Index = 0; Index < Steps.size(); ++Index)
-    {
-        Screen.Write(1, static_cast<int>(Index) + 1, Motion.StepIndicator(Steps[Index].State), Color::Accent);
-        Screen.Write(3, static_cast<int>(Index) + 1, Labels[Index]);
-    }
+    Canvas Screen(Columns, 1);
+    const std::string Label = Columns < 30
+                                  ? Motion.GetState() == MotionState::Tool ? "Check status"
+                                  : Motion.GetState() == MotionState::Responding ? "Receiving"
+                                                                                 : "Thinking"
+                                  : Activity;
+    const std::string Frame = Motion.GetState() == MotionState::Tool
+                                  ? std::string(Motion.SpinnerFrame())
+                                  : std::string(Motion.GeometricFrame());
+    const std::string Indicator = Frame + " " + Label;
+    Screen.Write(std::max(Columns - DisplayWidth(Indicator), 0), 0, Indicator, Color::Accent);
     return Screen.Lines(Colored);
 }
 

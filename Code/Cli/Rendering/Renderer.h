@@ -15,10 +15,10 @@ public:
     void ShowToken(std::string_view Token) const;
     void ShowLine(std::string_view Text) const;
     void ShowActivityFrame(const std::vector<std::string>& Lines) const;
-    void FinishActivity() const;
+    void ClearActivity() const;
 
 private:
-    void FinishActivityLocked() const;
+    void ClearActivityLocked() const;
 
     std::ostream& Stream;
     mutable std::mutex StreamMutex;

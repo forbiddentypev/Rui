@@ -249,7 +249,7 @@ int RunInteractive(const std::string& Url)
             Activity.Start();
             Activity.Update(MotionPhase::Tool);
             CheckModel();
-            Activity.Finish(true, false);
+            Activity.Finish();
             ShowHome();
         }
         if (Result.ListChats)
@@ -351,7 +351,7 @@ int RunInteractive(const std::string& Url)
                         break;
                     }
                 });
-            Activity.Finish(Reply.Succeeded, Reply.Cancelled);
+            Activity.Finish();
             if (Reply.Succeeded != Online && !Reply.Cancelled)
             {
                 CheckModel();
