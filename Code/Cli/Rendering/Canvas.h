@@ -42,6 +42,7 @@ private:
 
     int Width;
     int Height;
+    bool Unicode;
     std::vector<Cell> Cells;
 };
 

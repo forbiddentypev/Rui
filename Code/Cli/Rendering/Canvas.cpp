@@ -1,6 +1,7 @@
 #include <PCH/PCH.h>
 
 #include "Cli/Rendering/Canvas.h"
+#include "Cli/Rendering/Motion.h"
 
 namespace Rui
 {
@@ -68,11 +69,11 @@ std::string_view Escape(Color Paint)
     case Color::Text:
         return "\x1b[38;2;216;216;242m";
     case Color::Accent:
-        return "\x1b[38;2;128;85;255m";
+        return "\x1b[38;2;37;143;145m";
     case Color::Dim:
         return "\x1b[38;2;118;116;145m";
     case Color::Border:
-        return "\x1b[38;2;86;72;140m";
+        return "\x1b[38;2;55;122;124m";
     case Color::Green:
         return "\x1b[38;2;88;214;110m";
     case Color::Gold:
@@ -98,6 +99,7 @@ int DisplayWidth(std::string_view Text)
 Canvas::Canvas(int Columns, int Rows)
     : Width(std::max(Columns, 0))
     , Height(std::max(Rows, 0))
+    , Unicode(DetectUnicodeTerminal())
     , Cells(static_cast<std::size_t>(Width) * static_cast<std::size_t>(Height))
 {
 }
@@ -140,7 +142,7 @@ void Canvas::Horizontal(int Column, int Row, int Length, Color Paint)
 {
     for (int Offset = 0; Offset < Length; ++Offset)
     {
-        Put(Column + Offset, Row, "─", Paint);
+        Put(Column + Offset, Row, Unicode ? "\xE2\x94\x80" : "-", Paint);
     }
 }
 
@@ -148,7 +150,7 @@ void Canvas::Vertical(int Column, int Row, int Length, Color Paint)
 {
     for (int Offset = 0; Offset < Length; ++Offset)
     {
-        Put(Column, Row + Offset, "│", Paint);
+        Put(Column, Row + Offset, Unicode ? "\xE2\x94\x82" : "|", Paint);
     }
 }
 
@@ -160,10 +162,10 @@ void Canvas::Box(int Column, int Row, int BoxWidth, int BoxHeight, Color Paint)
     Horizontal(Column + 1, Bottom, BoxWidth - 2, Paint);
     Vertical(Column, Row + 1, BoxHeight - 2, Paint);
     Vertical(Right, Row + 1, BoxHeight - 2, Paint);
-    Put(Column, Row, "╭", Paint);
-    Put(Right, Row, "╮", Paint);
-    Put(Column, Bottom, "╰", Paint);
-    Put(Right, Bottom, "╯", Paint);
+    Put(Column, Row, Unicode ? "\xE2\x95\xAD" : "+", Paint);
+    Put(Right, Row, Unicode ? "\xE2\x95\xAE" : "+", Paint);
+    Put(Column, Bottom, Unicode ? "\xE2\x95\xB0" : "+", Paint);
+    Put(Right, Bottom, Unicode ? "\xE2\x95\xAF" : "+", Paint);
 }
 
 std::vector<std::string> Canvas::Lines(bool Colored) const

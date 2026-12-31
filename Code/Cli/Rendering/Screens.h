@@ -23,6 +23,7 @@ struct PromptInfo
     std::string Message; // Shown after the online state.
     std::string Input;
     std::size_t Cursor = 0; // Byte offset into Input.
+    std::string MotionFrame;
 };
 
 struct PromptView

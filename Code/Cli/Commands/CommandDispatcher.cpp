@@ -84,13 +84,13 @@ CommandResult DispatchCommand(std::string_view Line)
         return OutputResult("/help            Show this help\n"
                            "/version         Show the version\n"
                            "/status          System and agent status\n"
-                           "/ai              Talk with Rui\n"
+        "/ai              Talk with Wryden\n"
                            "/new             Start a new chat (also /clear)\n"
                            "/chats           List saved chats\n"
                            "/open <number>   Open a chat from the last list\n"
                            "/delete <number> Delete a saved chat\n"
                            "/clear           Start a new chat\n"
-                           "/exit            Leave Rui (also /quit)\n"
+                           "/exit            Leave Wryden (also /quit)\n"
                            "Not built yet: /mem /plan /code /game /sm /cf /cr /gi /Mix\n"
                            "Tab completes, Up/Down recall, Ctrl+D clears the screen.\n"
                            "Ctrl+C clears the input or stops a reply.");
@@ -150,7 +150,7 @@ CommandResult DispatchCommand(std::string_view Line)
     }
     if (Text == "/ai")
     {
-        return OutputResult("Just type your message to talk with Rui.");
+        return OutputResult("Just type your message to talk with Wryden.");
     }
     constexpr std::array<std::pair<std::string_view, std::string_view>, 10> Planned{
         {{"/mem", "Memory"},
@@ -172,7 +172,7 @@ CommandResult DispatchCommand(std::string_view Line)
     }
     if (Text == "/version")
     {
-        return OutputResult("Rui " + std::string(GetVersion()));
+        return OutputResult("Wryden " + std::string(GetVersion()));
     }
     if (Text.front() == '/')
     {

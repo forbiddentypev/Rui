@@ -30,7 +30,7 @@ int main()
     Check(DispatchCommand("/delete 3").DeleteChat == 3, "/delete parses a number");
     Check(DispatchCommand("/delete").Output.starts_with("Usage:"), "/delete needs a number");
     Check(DispatchCommand("/delete x").Output.starts_with("Usage:"), "/delete rejects text");
-    Check(DispatchCommand("/version").Output.starts_with("Rui "), "/version names Rui");
+    Check(DispatchCommand("/version").Output.starts_with("Wryden "), "/version names Wryden");
     Check(DispatchCommand("/nothing").Output.starts_with("Unknown command"), "unknown command");
     Check(DispatchCommand("/nothing").Message.empty(), "unknown command is not sent");
     Check(DispatchCommand("  hello ").Message == "hello", "text goes to the model");
@@ -41,6 +41,20 @@ int main()
         const auto Result = DispatchCommand(Name);
         Check(Result.Message.empty() && !Result.Output.starts_with("Unknown"), "listed command is known");
     }
+
+    Rui::MotionController Motion(true);
+    Motion.SetState(Rui::MotionState::Thinking);
+    Check(!Motion.GeometricFrame().empty(), "thinking motion has a frame");
+    Motion.SetState(Rui::MotionState::Tool);
+    Check(!Motion.SpinnerFrame().empty(), "tool motion has a spinner");
+    const std::vector<Rui::MotionStep> Steps{
+        {"Understanding request", Rui::MotionStepState::Complete},
+        {"Searching project files", Rui::MotionStepState::Active},
+        {"Preparing response", Rui::MotionStepState::Pending}};
+    const std::string StepsView = Motion.RenderSteps(Steps);
+    Check(StepsView.find("Understanding request") != std::string::npos &&
+              StepsView.find("Preparing response") != std::string::npos,
+          "step tracker renders pending and completed operations");
 
     Rui::LineBuffer Buffer;
     Buffer.Insert("h\xC3\xA9");

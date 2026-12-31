@@ -31,7 +31,7 @@ std::string_view RoleLabel(MessageRole Role)
     case MessageRole::User:
         return "You: ";
     case MessageRole::Assistant:
-        return "Rui: ";
+        return "Wryden: ";
     }
     return "You: ";
 }
@@ -57,7 +57,7 @@ std::string Trim(std::string_view Text)
 
 std::string UserName()
 {
-    for (const char* Variable : {"RUI_USER", "USER"})
+    for (const char* Variable : {"WRYDEN_USER", "RUI_USER", "USER"})
     {
         const char* Value = std::getenv(Variable);
         if (Value != nullptr && *Value != '\0')
@@ -77,7 +77,7 @@ public:
     {
         if (Active)
         {
-            std::cout << "\x1b]0;Rui · Artnae AI Agent\x07\x1b]11;#07070f\x07"
+            std::cout << "\x1b]0;Wryden · Artnae AI Agent\x07\x1b]11;#07070f\x07"
                          "\x1b]10;#d8d8f2\x07\x1b[H\x1b[2J";
         }
     }
@@ -307,7 +307,7 @@ int RunInteractive(const std::string& Url)
                     {
                         return 0;
                     }
-                    // Ctrl+D cancels the question without leaving Rui.
+                    // Ctrl+D cancels the question without leaving Wryden.
                     std::cin.clear();
                     clearerr(stdin);
                 }
@@ -357,16 +357,16 @@ int RunApplication(int ArgumentCount, const char* const* Arguments)
     }
     if (ArgumentCount == 2 && Option == "--version")
     {
-        std::cout << "Rui " << GetVersion() << '\n';
+        std::cout << "Wryden " << GetVersion() << '\n';
         return 0;
     }
     if (ArgumentCount == 2 && Option == "--help")
     {
-        std::cout << "Usage: Rui [--url http://host:port | --help | --version]\n";
+        std::cout << "Usage: Wryden [--url http://host:port | --help | --version]\n";
         return 0;
     }
 
-    std::cerr << "Unknown arguments. Run 'Rui --help'.\n";
+    std::cerr << "Unknown arguments. Run 'Wryden --help'.\n";
     return 2;
 }
 

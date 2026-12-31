@@ -12,12 +12,12 @@ Renderer::Renderer(std::ostream& TargetStream)
 
 void Renderer::ShowBanner(std::string_view Version) const
 {
-    Stream << "Rui " << Version << "\nType /help for commands.\n";
+    Stream << "Wryden " << Version << "\nType /help for commands.\n";
 }
 
 void Renderer::ShowPrompt() const
 {
-    Stream << "rui> " << std::flush;
+    Stream << "wryden> " << std::flush;
 }
 
 // Control characters are removed so model output cannot drive the terminal.
