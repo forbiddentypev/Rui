@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(Rui VERSION 0.1.0 DESCRIPTION "Rui AI agent" LANGUAGES CXX)
+project(Wryden VERSION 0.1.0 DESCRIPTION "Wryden AI agent" LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

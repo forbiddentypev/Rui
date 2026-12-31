@@ -47,7 +47,7 @@ GenerationResult AgentLoop::Respond(std::string_view Input,
                                     const TokenCallback& OnToken,
                                     const std::atomic<bool>& Cancel)
 {
-    // Asked again until known, because the server may start after Rui.
+    // Asked again until known, because the server may start after Wryden.
     if (ContextLength == 0)
     {
         if (const auto Info = Model.GetInfo())

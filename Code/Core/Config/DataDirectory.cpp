@@ -19,11 +19,19 @@ DataDirectoryResult GetDataDirectory()
 {
     DataDirectoryResult Result;
 
-    const char* RuiHome = std::getenv("RUI_HOME");
-    if (HasValue(RuiHome))
+    const char* WrydenHome = std::getenv("WRYDEN_HOME");
+    if (HasValue(WrydenHome))
     {
         Result.Succeeded = true;
-        Result.Path = std::filesystem::path(RuiHome);
+        Result.Path = std::filesystem::path(WrydenHome);
+        return Result;
+    }
+
+    const char* LegacyRuiHome = std::getenv("RUI_HOME");
+    if (HasValue(LegacyRuiHome))
+    {
+        Result.Succeeded = true;
+        Result.Path = std::filesystem::path(LegacyRuiHome);
         return Result;
     }
 
@@ -31,11 +39,11 @@ DataDirectoryResult GetDataDirectory()
     if (HasValue(Home))
     {
         Result.Succeeded = true;
-        Result.Path = std::filesystem::path(Home) / ".rui";
+        Result.Path = std::filesystem::path(Home) / ".wryden";
         return Result;
     }
 
-    Result.Error = "Could not determine the Rui data directory. Set RUI_HOME or HOME.";
+    Result.Error = "Could not determine the Wryden data directory. Set WRYDEN_HOME or HOME.";
     return Result;
 }
 
