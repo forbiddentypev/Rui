@@ -34,9 +34,22 @@ void Renderer::ShowToken(std::string_view Token) const
         if (Character == '\n' || Character == '\t' || (Byte >= 0x20 && Byte != 0x7F))
         {
             Stream << Character;
+            ResponseHasOutput = true;
+            ResponseEndsWithNewline = Character == '\n';
         }
     }
     Stream << std::flush;
+}
+
+void Renderer::FinishResponse() const
+{
+    const std::lock_guard Lock(StreamMutex);
+    if (ResponseHasOutput && !ResponseEndsWithNewline)
+    {
+        Stream << '\n' << std::flush;
+    }
+    ResponseHasOutput = false;
+    ResponseEndsWithNewline = false;
 }
 
 void Renderer::ShowLine(std::string_view Text) const

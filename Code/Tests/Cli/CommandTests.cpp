@@ -107,6 +107,22 @@ int main()
               AnimatedText.find("Thinking", StreamedAt) == std::string::npos,
           "prompt activity panel is not left in the response");
 
+    std::ostringstream ResponseOutput;
+    Rui::Renderer ResponseRenderer(ResponseOutput);
+    ResponseRenderer.ShowToken("last words");
+    ResponseRenderer.FinishResponse();
+    ResponseRenderer.ShowPrompt();
+    Check(ResponseOutput.str().ends_with("last words\nwryden> "),
+          "the next prompt starts below the final response line");
+
+    std::ostringstream NewlineResponseOutput;
+    Rui::Renderer NewlineResponseRenderer(NewlineResponseOutput);
+    NewlineResponseRenderer.ShowToken("answer\n");
+    NewlineResponseRenderer.FinishResponse();
+    NewlineResponseRenderer.ShowPrompt();
+    Check(NewlineResponseOutput.str() == "answer\nwryden> ",
+          "response finalization does not add an extra blank line");
+
     Rui::LineBuffer Buffer;
     Buffer.Insert("h\xC3\xA9");
     Buffer.Backspace();
