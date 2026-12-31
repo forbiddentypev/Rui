@@ -13,7 +13,7 @@ endif()
 option(RuiBuildTests "Build Rui tests" ON)
 
 add_library(RuiBuildOptions INTERFACE)
-target_include_directories(RuiBuildOptions INTERFACE "${PROJECT_SOURCE_DIR}")
+target_include_directories(RuiBuildOptions INTERFACE "${PROJECT_SOURCE_DIR}/Code")
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(RuiBuildOptions INTERFACE -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
 endif()
@@ -21,16 +21,11 @@ endif()
 # Applies the shared build options and the central PCH to a Rui target.
 function(RuiConfigureTarget Target)
     target_link_libraries(${Target} PUBLIC RuiBuildOptions)
-    target_precompile_headers(${Target} PRIVATE "${PROJECT_SOURCE_DIR}/PCH/PCH.h")
+    target_precompile_headers(${Target} PRIVATE "${PROJECT_SOURCE_DIR}/Code/PCH/PCH.h")
 endfunction()
-
-set(RuiSystems Core Models Chats Memory Personality Permissions Skills Tools Agent Cli)
-
-foreach(System IN LISTS RuiSystems)
-    add_subdirectory(${System})
-endforeach()
 
 if(RuiBuildTests)
     enable_testing()
-    add_subdirectory(Tests)
 endif()
+
+add_subdirectory(Code)

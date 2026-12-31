@@ -10,7 +10,7 @@ RuiAddTest(CliTests Cli/CommandTests.cpp RuiCli)
 RuiAddTest(AgentTests Agent/AgentTests.cpp RuiAgent)
 RuiAddTest(ChatsTests Chats/ChatStorageTests.cpp RuiChats)
 RuiAddTest(ModelTests Models/LlamaCppTests.cpp RuiModels)
-target_include_directories(RuiModelTests SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/External")
+target_include_directories(RuiModelTests SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/ThirdParty")
 
 # Compile every umbrella header on its own.
 set(UmbrellaSources)
