@@ -4,7 +4,7 @@
 
 #include <Core/Core.h>
 
-namespace Rui
+namespace Wryden
 {
 
 struct ModelInfo

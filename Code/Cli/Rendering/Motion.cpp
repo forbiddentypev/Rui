@@ -6,7 +6,7 @@
 #include "Cli/Rendering/Renderer.h"
 #include "Cli/Rendering/Screens.h"
 
-namespace Rui
+namespace Wryden
 {
 
 namespace

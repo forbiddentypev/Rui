@@ -4,7 +4,7 @@
 #include "Cli/Rendering/Motion.h"
 #include "Cli/Rendering/Screens.h"
 
-namespace Rui
+namespace Wryden
 {
 
 namespace

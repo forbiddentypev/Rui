@@ -5,7 +5,7 @@
 #include <Chats/Chats.h>
 #include <Models/Models.h>
 
-namespace Rui
+namespace Wryden
 {
 
 enum class AgentProgress

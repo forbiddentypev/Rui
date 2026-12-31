@@ -2,7 +2,7 @@
 
 #include <PCH/PCH.h>
 
-namespace Rui
+namespace Wryden
 {
 
 // Runs the CLI with the program arguments and returns the exit code.

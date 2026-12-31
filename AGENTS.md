@@ -1,20 +1,20 @@
 # AGENTS.md
  
-# Rui — Agent Instructions
+# Wryden — Agent Instructions
  
 ## 1. Project Introduction
  
-Rui is a native, lightweight, modular AI agent written in C++, used primarily through its CLI.
+Wryden is a native, lightweight, modular AI agent written in C++, used primarily through its CLI.
  
-Rui is the agent. Ysolenne, a separate project, is the language model intended to be its brain.
+Wryden is the agent. Ysolenne, a separate project, is the language model intended to be its brain.
  
-| Rui owns | Ysolenne owns |
+| Wryden owns | Ysolenne owns |
 | --- | --- |
 | Memory, personality, chats | Tensors, neural network, autograd |
 | CLI, skills, tools, permissions | Transformer architecture and tokenizer |
 | Model interfaces | Training, inference and its API |
  
-Do not implement model internals in Rui.
+Do not implement model internals in Wryden.
  
 The model runs locally on the phone. The target device is an Honor X7b with 8 GB of RAM and 256 GB of storage, running Android with Termux.
  
@@ -34,7 +34,7 @@ Also inspect additional documentation relevant to the assigned task.
  
 ## 2. Architecture Compliance
  
-`Architecture.md` is the authoritative description of Rui's architecture.
+`Architecture.md` is the authoritative description of Wryden's architecture.
  
 Every implementation must respect:
  
@@ -53,14 +53,14 @@ If a genuine architectural change is necessary, explain its justification and do
  
 ### 2.1 Language
  
-**Rui is a C++ project. No Python is to be written for it.**
+**Wryden is a C++ project. No Python is to be written for it.**
  
 The only exception is code imported within a submodule under `ThirdParty/`.
  
 ### 2.2 Core Boundaries
  
 - Dependencies point one way: `Cli` → `Agent` → modules → `Core`.
-- `Core` depends on no other Rui system. Lower systems never depend on higher ones.
+- `Core` depends on no other Wryden system. Lower systems never depend on higher ones.
 - Only `Models` knows which model is running. Everything else uses its interface.
 - No tool may run without passing `Permissions`.
 - Chats, memory and model files are user data. They are stored outside the repository and are never committed.
@@ -78,7 +78,7 @@ The only exception is code imported within a submodule under `ThirdParty/`.
 ## 3. Mandatory Repository Structure
  
 ```text
-Rui/
+Wryden/
 ├── CMakeLists.txt
 ├── AGENTS.md
 ├── Architecture.md
@@ -183,15 +183,15 @@ Outdated umbrella headers are not acceptable.
  
 ## 5. Central Precompiled Header — MANDATORY
  
-Rui uses one central PCH: `Code/PCH/PCH.h`.
+Wryden uses one central PCH: `Code/PCH/PCH.h`.
  
-**No Rui-owned source or header file may directly include standard C++ library headers. All of them are included through `PCH.h`.**
+**No Wryden-owned source or header file may directly include standard C++ library headers. All of them are included through `PCH.h`.**
  
 Add headers to the PCH only as the project needs them. Do not create local or subsystem-specific standard-library header collections.
  
 ### 5.1 Mandatory Inclusion Order
  
-Every Rui-owned `.h` and `.cpp` file follows this order:
+Every Wryden-owned `.h` and `.cpp` file follows this order:
  
 ```cpp
 #include <PCH/PCH.h>
@@ -206,9 +206,9 @@ A file may omit an include it does not need, but it must not omit the PCH.
  
 ### 5.2 PCH Configuration
  
-CMake must configure the PCH for every Rui-owned target using `target_precompile_headers`.
+CMake must configure the PCH for every Wryden-owned target using `target_precompile_headers`.
  
-The PCH must not contain Rui system headers or replace the umbrella architecture.
+The PCH must not contain Wryden system headers or replace the umbrella architecture.
  
 ---
  
@@ -229,7 +229,7 @@ Dependency rules:
 - Prefer header-only libraries.
 - For compiled libraries, prefer prebuilt or system-installed packages over rebuilding them.
 - Do not build an entire third-party library from source unless required or explicitly authorised.
-- Never copy third-party implementation files into Rui's system directories.
+- Never copy third-party implementation files into Wryden's system directories.
  
 ---
  
@@ -241,11 +241,11 @@ The root `CMakeLists.txt` declares the project, sets the C++ standard and projec
  
 Each system has its own `CMakeLists.txt`, which:
  
-- Defines one static library named after the system, such as `RuiCore` or `RuiModels`.
+- Defines one static library named after the system, such as `WrydenCore` or `WrydenModels`.
 - Configures include directories and the PCH.
 - Links only the targets allowed by the dependency direction.
  
-`Code/Cli/CMakeLists.txt` also defines the `Rui` executable, whose entry point is `Code/Cli/Application/Main.cpp`.
+`Code/Cli/CMakeLists.txt` also defines the `Wryden` executable, whose entry point is `Code/Cli/Application/Main.cpp`.
  
 Do not switch to shared libraries or runtime module loading without an explicit architectural decision.
  
@@ -482,7 +482,7 @@ Provide a final response summarising the task and linking to the relevant commit
  
 ## 15. Third-Party Dependencies and Licensing
  
-**Every third-party or externally sourced component introduced into Rui must be documented in the root `LICENSE` file.**
+**Every third-party or externally sourced component introduced into Wryden must be documented in the root `LICENSE` file.**
  
 This includes:
  
@@ -546,9 +546,9 @@ A task is not complete until:
 - [ ] No forbidden files exist in system main directories.
 - [ ] All umbrella headers are updated.
 - [ ] Cross-system includes use umbrella headers exclusively.
-- [ ] All Rui-owned source and header files use the PCH.
+- [ ] All Wryden-owned source and header files use the PCH.
 - [ ] No direct standard-library includes exist outside PCH.h.
-- [ ] No Python has been written for Rui.
+- [ ] No Python has been written for Wryden.
 - [ ] Dependency direction and CMake targets are correct.
 - [ ] Tools cannot bypass Permissions.
 - [ ] No user data or model files are committed.

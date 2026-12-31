@@ -6,7 +6,7 @@
 #include "Agent/Context/ContextBuilder.h"
 #include "Agent/Loop/AgentLoop.h"
 
-namespace Rui
+namespace Wryden
 {
 
 AgentLoop::AgentLoop(ModelClient& ActiveModel, ChatSessionManager& Chats, ErrorCallback OnError)

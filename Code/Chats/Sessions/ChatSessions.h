@@ -6,7 +6,7 @@
 
 #include "Chats/Storage/ChatStorage.h"
 
-namespace Rui
+namespace Wryden
 {
 
 struct ChatSummary

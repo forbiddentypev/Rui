@@ -1,9 +1,9 @@
-set(RuiSystems Core Models Chats Memory Personality Permissions Skills Tools Agent Cli)
+set(WrydenSystems Core Models Chats Memory Personality Permissions Skills Tools Agent Cli)
 
-foreach(System IN LISTS RuiSystems)
+foreach(System IN LISTS WrydenSystems)
     add_subdirectory(${System})
 endforeach()
 
-if(RuiBuildTests)
+if(WrydenBuildTests)
     add_subdirectory(Tests)
 endif()

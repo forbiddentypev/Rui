@@ -21,13 +21,13 @@ std::filesystem::path MakeTempDirectory(std::string_view Name)
 
 int main()
 {
-    using Rui::ChatSessionManager;
-    using Rui::ChatStorage;
-    using Rui::ChatMessage;
-    using Rui::MessageRole;
-    using Rui::Testing::Check;
+    using Wryden::ChatSessionManager;
+    using Wryden::ChatStorage;
+    using Wryden::ChatMessage;
+    using Wryden::MessageRole;
+    using Wryden::Testing::Check;
 
-    const auto Temp = MakeTempDirectory("RuiChatsTests");
+    const auto Temp = MakeTempDirectory("WrydenChatsTests");
     const auto ChatsDir = Temp / "Chats";
     ChatStorage Storage(ChatsDir);
     std::string Error;
@@ -92,7 +92,7 @@ int main()
           "append rejects traversal");
     Check(!Storage.Delete("../x", Error) && !Error.empty(), "delete rejects traversal");
 
-    const auto SessionsTemp = MakeTempDirectory("RuiSessionsTests");
+    const auto SessionsTemp = MakeTempDirectory("WrydenSessionsTests");
     ChatSessionManager Sessions(SessionsTemp);
     const auto SessionsDir = SessionsTemp / "Chats";
     const std::string FirstId = Sessions.CreateId();
@@ -124,7 +124,7 @@ int main()
     Check(Summaries[1].FirstMessage.find('\n') == std::string::npos, "preview has no newline");
 
     // Control characters from disk are removed before display.
-    Check(Rui::SanitizeChatText("a\nb\tc\x1B[31m\x7F😀") == "abc[31m😀",
+    Check(Wryden::SanitizeChatText("a\nb\tc\x1B[31m\x7F😀") == "abc[31m😀",
           "control characters are removed and emoji kept");
 
     // Deleting one chat leaves the others alone.
@@ -135,5 +135,5 @@ int main()
 
     std::filesystem::remove_all(SessionsTemp);
     std::filesystem::remove_all(Temp);
-    return Rui::Testing::Finish();
+    return Wryden::Testing::Finish();
 }

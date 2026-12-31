@@ -2,7 +2,7 @@
 
 #include "Cli/Input/Interrupt.h"
 
-namespace Rui
+namespace Wryden
 {
 
 namespace

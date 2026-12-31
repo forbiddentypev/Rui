@@ -7,7 +7,7 @@
 #include <termios.h>
 #include <unistd.h>
 
-namespace Rui
+namespace Wryden
 {
 
 namespace

@@ -4,7 +4,7 @@
 
 #include "Cli/Rendering/SystemStatus.h"
 
-namespace Rui
+namespace Wryden
 {
 
 struct HomeInfo

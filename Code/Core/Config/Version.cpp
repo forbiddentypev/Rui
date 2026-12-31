@@ -2,12 +2,12 @@
 
 #include "Core/Config/Version.h"
 
-namespace Rui
+namespace Wryden
 {
 
 std::string_view GetVersion()
 {
-    return RuiVersionText;
+    return WrydenVersionText;
 }
 
 }

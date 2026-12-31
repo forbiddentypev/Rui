@@ -8,7 +8,7 @@
 #include <cpp-httplib/httplib.h>
 #include <nlohmann/json.hpp>
 
-namespace Rui
+namespace Wryden
 {
 
 namespace

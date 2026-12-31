@@ -8,16 +8,16 @@
 namespace
 {
 
-class FakeModel : public Rui::ModelClient
+class FakeModel : public Wryden::ModelClient
 {
 public:
-    std::optional<Rui::ModelInfo> GetInfo() override
+    std::optional<Wryden::ModelInfo> GetInfo() override
     {
-        return Rui::ModelInfo{"Fake", 0};
+        return Wryden::ModelInfo{"Fake", 0};
     }
 
-    Rui::GenerationResult Generate(const std::vector<Rui::ChatMessage>& Messages,
-                                   const Rui::TokenCallback& OnToken,
+    Wryden::GenerationResult Generate(const std::vector<Wryden::ChatMessage>& Messages,
+                                   const Wryden::TokenCallback& OnToken,
                                    const std::atomic<bool>&) override
     {
         SeenMessages = Messages.size();
@@ -33,9 +33,9 @@ public:
     }
 
     std::string Token = "Hi";
-    Rui::GenerationResult Result{true, false, {}};
+    Wryden::GenerationResult Result{true, false, {}};
     std::size_t SeenMessages = 0;
-    std::function<void(const std::vector<Rui::ChatMessage>&)> OnGenerate;
+    std::function<void(const std::vector<Wryden::ChatMessage>&)> OnGenerate;
 };
 
 std::filesystem::path MakeTempDirectory(std::string_view Name)
@@ -52,31 +52,31 @@ std::filesystem::path MakeTempDirectory(std::string_view Name)
 
 int main()
 {
-    using Rui::MessageRole;
-    using Rui::Testing::Check;
+    using Wryden::MessageRole;
+    using Wryden::Testing::Check;
 
-    const auto Temp = MakeTempDirectory("RuiAgentTests");
-    Rui::ChatSessionManager Chats(Temp);
+    const auto Temp = MakeTempDirectory("WrydenAgentTests");
+    Wryden::ChatSessionManager Chats(Temp);
     FakeModel Model;
     std::vector<std::string> SaveErrors;
-    Rui::AgentLoop Agent(Model, Chats, [&](std::string_view Error) { SaveErrors.emplace_back(Error); });
+    Wryden::AgentLoop Agent(Model, Chats, [&](std::string_view Error) { SaveErrors.emplace_back(Error); });
     const std::atomic<bool> Cancel = false;
     const auto Ignore = [](std::string_view) {};
 
     // The question reaches disk before the model is called.
-    Model.OnGenerate = [&](const std::vector<Rui::ChatMessage>&)
+    Model.OnGenerate = [&](const std::vector<Wryden::ChatMessage>&)
     {
         std::string Error;
         const auto Saved = Chats.GetStorage().Load(Agent.GetChatId(), Error);
         Check(Error.empty() && Saved.size() == 1 && Saved[0].Role == MessageRole::User &&
               Saved[0].Content == "one", "user message is saved before the model runs");
     };
-    std::vector<Rui::AgentProgress> Progress;
-    Agent.Respond("one", Ignore, Cancel, [&](Rui::AgentProgress Step) { Progress.push_back(Step); });
-    Check(Progress == std::vector<Rui::AgentProgress>{Rui::AgentProgress::Preparing,
-                                                       Rui::AgentProgress::WaitingForModel,
-                                                       Rui::AgentProgress::Responding,
-                                                       Rui::AgentProgress::Completed},
+    std::vector<Wryden::AgentProgress> Progress;
+    Agent.Respond("one", Ignore, Cancel, [&](Wryden::AgentProgress Step) { Progress.push_back(Step); });
+    Check(Progress == std::vector<Wryden::AgentProgress>{Wryden::AgentProgress::Preparing,
+                                                       Wryden::AgentProgress::WaitingForModel,
+                                                       Wryden::AgentProgress::Responding,
+                                                       Wryden::AgentProgress::Completed},
           "agent reports preparation, model wait, streaming and completion");
     Progress.clear();
     Model.OnGenerate = {};
@@ -92,8 +92,8 @@ int main()
     Check(Error.empty(), "load succeeds");
 
     Model.Result = {false, false, "broken"};
-    Agent.Respond("three", Ignore, Cancel, [&](Rui::AgentProgress Step) { Progress.push_back(Step); });
-    Check(Progress.back() == Rui::AgentProgress::Failed, "agent reports failed generation");
+    Agent.Respond("three", Ignore, Cancel, [&](Wryden::AgentProgress Step) { Progress.push_back(Step); });
+    Check(Progress.back() == Wryden::AgentProgress::Failed, "agent reports failed generation");
     Progress.clear();
     Check(Agent.GetHistory().size() == 4, "a failed turn is forgotten");
     Check(Chats.GetStorage().Load(FirstId, Error).size() == 5, "the failed question was saved");
@@ -104,9 +104,9 @@ int main()
     Check(Agent.GetHistory().size() == 6, "a cancelled partial reply is kept");
     Model.Token.clear();
     Progress.clear();
-    Agent.Respond("five", Ignore, Cancel, [&](Rui::AgentProgress Step) { Progress.push_back(Step); });
-    Check(Progress.back() == Rui::AgentProgress::Cancelled, "agent reports cancellation before a token");
-    Check(std::find(Progress.begin(), Progress.end(), Rui::AgentProgress::Responding) == Progress.end(),
+    Agent.Respond("five", Ignore, Cancel, [&](Wryden::AgentProgress Step) { Progress.push_back(Step); });
+    Check(Progress.back() == Wryden::AgentProgress::Cancelled, "agent reports cancellation before a token");
+    Check(std::find(Progress.begin(), Progress.end(), Wryden::AgentProgress::Responding) == Progress.end(),
           "agent does not report streaming before receiving a token");
     Check(Agent.GetHistory().size() == 6, "a cancelled empty reply is forgotten");
 
@@ -120,18 +120,18 @@ int main()
     Check(Agent.GetChatId() != FirstId, "starting a new chat gets a new id");
     Check(Chats.Load(FirstId, Error).size() == 6, "the old chat is still saved");
 
-    const std::vector<Rui::ChatMessage> History = {
+    const std::vector<Wryden::ChatMessage> History = {
         {MessageRole::System, "rules"},
         {MessageRole::User, std::string(100, 'a')},
         {MessageRole::Assistant, "old"},
         {MessageRole::User, "new"}};
-    const auto Context = Rui::BuildContext(History, 10);
+    const auto Context = Wryden::BuildContext(History, 10);
     Check(Context.size() == 2, "old turns are dropped");
     Check(Context.front().Role == MessageRole::System, "system message is kept");
     Check(Context.back().Content == "new", "newest message is kept");
-    Check(Rui::BuildContext(History, 0).size() == 4, "unknown limit keeps all");
-    Check(Rui::BuildContext(History, 1000).size() == 4, "large limit keeps all");
+    Check(Wryden::BuildContext(History, 0).size() == 4, "unknown limit keeps all");
+    Check(Wryden::BuildContext(History, 1000).size() == 4, "large limit keeps all");
 
     std::filesystem::remove_all(Temp);
-    return Rui::Testing::Finish();
+    return Wryden::Testing::Finish();
 }

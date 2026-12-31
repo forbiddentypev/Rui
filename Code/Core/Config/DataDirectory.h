@@ -2,7 +2,7 @@
 
 #include <PCH/PCH.h>
 
-namespace Rui
+namespace Wryden
 {
 
 struct DataDirectoryResult

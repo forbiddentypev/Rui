@@ -2,7 +2,7 @@
 
 #include <PCH/PCH.h>
 
-namespace Rui
+namespace Wryden
 {
 
 enum class Color

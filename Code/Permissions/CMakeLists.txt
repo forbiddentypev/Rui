@@ -1,4 +1,4 @@
-add_library(RuiPermissions STATIC Permissions.h)
-set_target_properties(RuiPermissions PROPERTIES LINKER_LANGUAGE CXX)
-RuiConfigureTarget(RuiPermissions)
-target_link_libraries(RuiPermissions PUBLIC RuiCore)
+add_library(WrydenPermissions STATIC Permissions.h)
+set_target_properties(WrydenPermissions PROPERTIES LINKER_LANGUAGE CXX)
+WrydenConfigureTarget(WrydenPermissions)
+target_link_libraries(WrydenPermissions PUBLIC WrydenCore)

@@ -10,21 +10,21 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
-option(RuiBuildTests "Build Rui tests" ON)
+option(WrydenBuildTests "Build Wryden tests" ON)
 
-add_library(RuiBuildOptions INTERFACE)
-target_include_directories(RuiBuildOptions INTERFACE "${PROJECT_SOURCE_DIR}/Code")
+add_library(WrydenBuildOptions INTERFACE)
+target_include_directories(WrydenBuildOptions INTERFACE "${PROJECT_SOURCE_DIR}/Code")
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(RuiBuildOptions INTERFACE -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
+    target_compile_options(WrydenBuildOptions INTERFACE -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
 endif()
 
-# Applies the shared build options and the central PCH to a Rui target.
-function(RuiConfigureTarget Target)
-    target_link_libraries(${Target} PUBLIC RuiBuildOptions)
+# Applies the shared build options and the central PCH to a Wryden target.
+function(WrydenConfigureTarget Target)
+    target_link_libraries(${Target} PUBLIC WrydenBuildOptions)
     target_precompile_headers(${Target} PRIVATE "${PROJECT_SOURCE_DIR}/Code/PCH/PCH.h")
 endfunction()
 
-if(RuiBuildTests)
+if(WrydenBuildTests)
     enable_testing()
 endif()
 

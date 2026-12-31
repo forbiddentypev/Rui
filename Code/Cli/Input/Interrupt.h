@@ -2,7 +2,7 @@
 
 #include <PCH/PCH.h>
 
-namespace Rui
+namespace Wryden
 {
 
 // While alive, Ctrl+C sets a flag instead of ending the program.
