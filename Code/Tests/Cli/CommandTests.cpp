@@ -66,17 +66,47 @@ int main()
     Rui::Renderer AnimatedRenderer(AnimatedOutput);
     Rui::MotionAnimator Animator(AnimatedRenderer, true, false);
     Animator.Start();
+    Check(AnimatedOutput.str().empty(), "starting an operation does not show a default animation");
+    Animator.Update(Rui::MotionPhase::Preparing);
+    Check(AnimatedOutput.str().empty(), "preparation does not show model-thinking animation");
     Animator.Update(Rui::MotionPhase::WaitingForModel);
+    const std::string ThinkingText = AnimatedOutput.str();
+    const std::size_t ThinkingAt = ThinkingText.rfind("Thinking");
+    const int ActivityWidth = std::max(std::min(Rui::TerminalColumns() - 1, 160), 1);
+    const std::string ThinkingFrame = Rui::DetectUnicodeTerminal() ? "\xE2\x97\x87" : "o";
+    const std::string ThinkingIndicator = ThinkingFrame + " Thinking";
+    const std::size_t ThinkingClear = ThinkingText.rfind("\x1b[2K", ThinkingAt);
+    const std::size_t ThinkingContent = ThinkingClear == std::string::npos ? 0 : ThinkingClear + 4;
+    Check(ThinkingAt - ThinkingContent ==
+              static_cast<std::size_t>(ActivityWidth - Rui::DisplayWidth(ThinkingIndicator) +
+                                       ThinkingFrame.size() + 1) &&
+              ThinkingText.find("Receiving response") == std::string::npos,
+          "thinking indicator is right-aligned and appears only while waiting for the model");
     Animator.Update(Rui::MotionPhase::Responding);
+    const std::string ReceivingText = AnimatedOutput.str();
+    const std::size_t ReceivingAt = ReceivingText.rfind("Receiving response");
+    const std::string ReceivingFrame = Rui::DetectUnicodeTerminal() ? "\xE2\x97\x86" : "#";
+    const std::string ReceivingIndicator = ReceivingFrame + " Receiving response";
+    const std::size_t ReceivingClear = ReceivingText.rfind("\x1b[2K", ReceivingAt);
+    const std::size_t ReceivingContent =
+        ReceivingClear == std::string::npos ? 0 : ReceivingClear + 4;
+    Check(ReceivingAt - ReceivingContent ==
+              static_cast<std::size_t>(ActivityWidth - Rui::DisplayWidth(ReceivingIndicator) +
+                                       ReceivingFrame.size() + 1),
+          "receiving indicator appears at the first response token");
     Animator.BeginStreaming();
     AnimatedRenderer.ShowToken("streamed");
-    Animator.Finish(true, false);
+    Animator.Finish();
     const std::string AnimatedText = AnimatedOutput.str();
-    Check(AnimatedText.find("Waiting for model") != std::string::npos,
-          "animated tracker reflects model wait");
+    const std::size_t ClearedAt = AnimatedText.find("\x1b[2K", ReceivingAt);
+    const std::size_t StreamedAt = AnimatedText.find("streamed");
     Check(AnimatedText.find("streamed") != std::string::npos &&
-              AnimatedText.find("response ready") != std::string::npos,
-          "streaming output is preserved and completion is shown");
+              AnimatedText.find("response ready") == std::string::npos &&
+              AnimatedText.find("Preparing request") == std::string::npos &&
+              ClearedAt != std::string::npos && ClearedAt < StreamedAt,
+          "activity indicator is cleared and does not remain in streamed output");
+    Check(std::count(AnimatedText.begin(), AnimatedText.end(), '\n') == 0,
+          "transient status stays on one line");
 
     Rui::LineBuffer Buffer;
     Buffer.Insert("h\xC3\xA9");
