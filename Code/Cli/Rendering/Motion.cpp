@@ -3,8 +3,8 @@
 #include "Cli/Rendering/Motion.h"
 
 #include "Cli/Input/LineEditor.h"
-#include "Cli/Rendering/Canvas.h"
 #include "Cli/Rendering/Renderer.h"
+#include "Cli/Rendering/Screens.h"
 
 namespace Rui
 {
@@ -32,11 +32,6 @@ bool EnvironmentEnabled(const char* Name)
     }
     return std::string_view(Value) != "0" && std::string_view(Value) != "false" &&
            std::string_view(Value) != "no";
-}
-
-int ActivityColumns()
-{
-    return std::max(std::min(TerminalColumns() - 1, 160), 1);
 }
 
 }
@@ -163,10 +158,11 @@ void MotionController::Reset()
     FrameIndex = 0;
 }
 
-MotionAnimator::MotionAnimator(const Renderer& Target, bool IsEnabled, bool UseColor)
+MotionAnimator::MotionAnimator(const Renderer& Target, bool IsEnabled, bool UseColor, bool IsOnline)
     : Output(Target)
     , Enabled(IsEnabled)
     , Colored(UseColor)
+    , Online(IsOnline)
     , Motion(DetectReducedMotion())
 {
 }
@@ -281,8 +277,7 @@ void MotionAnimator::Run()
 
 std::vector<std::string> MotionAnimator::BuildLines() const
 {
-    const int Columns = ActivityColumns();
-    Canvas Screen(Columns, 1);
+    const int Columns = TerminalColumns();
     const std::string Label = Columns < 30
                                   ? Motion.GetState() == MotionState::Tool ? "Check status"
                                   : Motion.GetState() == MotionState::Responding ? "Receiving"
@@ -291,9 +286,11 @@ std::vector<std::string> MotionAnimator::BuildLines() const
     const std::string Frame = Motion.GetState() == MotionState::Tool
                                   ? std::string(Motion.SpinnerFrame())
                                   : std::string(Motion.GeometricFrame());
-    const std::string Indicator = Frame + " " + Label;
-    Screen.Write(std::max(Columns - DisplayWidth(Indicator), 0), 0, Indicator, Color::Accent);
-    return Screen.Lines(Colored);
+    PromptInfo Info;
+    Info.Online = Online;
+    Info.Activity = Frame + " " + Label;
+    Info.MotionFrame = std::string(DetectUnicodeTerminal() ? "\xE2\x97\x87" : "#");
+    return BuildPrompt(Info, Columns - 1, Colored).Lines;
 }
 
 void MotionAnimator::StopWorker()

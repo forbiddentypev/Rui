@@ -66,7 +66,7 @@ private:
 class MotionAnimator
 {
 public:
-    MotionAnimator(const Renderer& Output, bool Enabled, bool Colored);
+    MotionAnimator(const Renderer& Output, bool Enabled, bool Colored, bool Online = false);
     ~MotionAnimator();
 
     MotionAnimator(const MotionAnimator&) = delete;
@@ -85,6 +85,7 @@ private:
     const Renderer& Output;
     bool Enabled;
     bool Colored;
+    bool Online;
     bool Started = false;
     bool StreamingStarted = false;
     bool Visible = false;

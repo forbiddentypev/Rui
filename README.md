@@ -24,7 +24,7 @@ In a second Termux session, run `./build/bin/Wryden`. Use `--url` if the server 
 
 ## The screen
 
-In a terminal, Wryden shows a responsive Soft Tech dashboard. Set `WRYDEN_USER` to choose the name in the greeting, and `NO_COLOR` to turn colours off. During model requests, a single right-aligned activity indicator appears only while the model is thinking, briefly switches to `Receiving response` at the first token, and clears before response text streams. `/status` shows a transient indicator during its live model check. Resizing the terminal redraws the dashboard and input at the new width. Set `WRYDEN_REDUCED_MOTION=1` or `NO_MOTION=1` to reduce motion, and `WRYDEN_NO_UNICODE=1` or `NO_UNICODE=1` to force ASCII symbols. Piped input and output stay plain text.
+In a terminal, Wryden shows a responsive Soft Tech dashboard. Set `WRYDEN_USER` to choose the name in the greeting, and `NO_COLOR` to turn colours off. During model requests, one right-aligned activity indicator appears above the input box only while the model is thinking, briefly switches to `Receiving response` at the first token, and clears the transient prompt panel before response text streams. `/status` shows a transient indicator during its live model check. Resizing the terminal redraws the dashboard and input at the new width. Set `WRYDEN_REDUCED_MOTION=1` or `NO_MOTION=1` to reduce motion, and `WRYDEN_NO_UNICODE=1` or `NO_UNICODE=1` to force ASCII symbols. Piped input and output stay plain text.
 
 | Key | Behaviour |
 | --- | --- |

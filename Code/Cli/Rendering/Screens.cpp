@@ -188,17 +188,25 @@ PromptView BuildPrompt(const PromptInfo& Info, int Columns, bool Colored)
     Columns = std::max(std::min(Columns, MaximumColumns), 20);
     Canvas Screen(Columns, 7);
 
-    const std::string Frame = Info.MotionFrame.empty()
-                                  ? std::string(DetectUnicodeTerminal() ? "\xE2\x97\x87" : "#")
-                                  : Info.MotionFrame;
-    Screen.Write(2, 0, Frame, Color::Accent);
-    int Column = Screen.Write(5, 0, "Wryden");
-    Column = Screen.Write(Column, 0, "  |  ", Color::Dim);
-    Screen.Write(Column, 0, Info.Online ? "Online" : "Offline");
-    if (!Info.Message.empty())
+    if (Info.Activity.empty() || Columns >= 52)
     {
-        Column = Screen.Write(Column + 2, 0, "  ", Color::Dim);
-        Screen.Write(Column, 0, Info.Message);
+        const std::string Frame = Info.MotionFrame.empty()
+                                      ? std::string(DetectUnicodeTerminal() ? "\xE2\x97\x87" : "#")
+                                      : Info.MotionFrame;
+        Screen.Write(2, 0, Frame, Color::Accent);
+        int Column = Screen.Write(5, 0, "Wryden");
+        Column = Screen.Write(Column, 0, "  |  ", Color::Dim);
+        Screen.Write(Column, 0, Info.Online ? "Online" : "Offline");
+        if (!Info.Message.empty())
+        {
+            Column = Screen.Write(Column + 2, 0, "  ", Color::Dim);
+            Screen.Write(Column, 0, Info.Message);
+        }
+    }
+    if (!Info.Activity.empty())
+    {
+        const int ActivityColumn = std::max(Columns - 2 - DisplayWidth(Info.Activity), 2);
+        Screen.Write(ActivityColumn, 0, Info.Activity, Color::Accent);
     }
 
     Screen.Box(1, 1, Columns - 2, 3, Color::Accent);

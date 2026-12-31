@@ -245,7 +245,7 @@ int RunInteractive(const std::string& Url)
         }
         if (Result.ShowStatus)
         {
-            MotionAnimator Activity(Output, Interactive, Colored);
+            MotionAnimator Activity(Output, Interactive, Colored, Online);
             Activity.Start();
             Activity.Update(MotionPhase::Tool);
             CheckModel();
@@ -325,7 +325,7 @@ int RunInteractive(const std::string& Url)
         if (!Result.Message.empty())
         {
             const InterruptScope Interrupt;
-            MotionAnimator Activity(Output, Interactive, Colored);
+            MotionAnimator Activity(Output, Interactive, Colored, Online);
             Activity.Start();
             const GenerationResult Reply = Agent.Respond(
                 Result.Message,
