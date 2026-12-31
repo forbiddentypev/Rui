@@ -68,20 +68,6 @@ Inside `Code/`, `PCH/` holds the central precompiled header and `Tests/` the aut
 
 The root holds no source or header files.
 
-### 2.1 Migration Status
-
-The code has not been moved to this layout yet. Until it is, the files are at their old root paths. The move must not change behaviour.
-
-1. Move `PCH/`, `Tests/` and the ten system directories into `Code/` with `git mv`, so history is kept.
-2. Rename `External/` to `ThirdParty/` and `Documentation/` to `Docs/`.
-3. Keep `project`, the C++ settings, options, `RuiBuildOptions` and `RuiConfigureTarget` in the root `CMakeLists.txt`, then `add_subdirectory(Code)`.
-4. Add `Code/CMakeLists.txt` to add the systems and, when `RuiBuildTests` is on, `Tests`. Keep `enable_testing()` in the root file, so `ctest` still works from the build directory.
-5. Change the include root and the PCH path from `${PROJECT_SOURCE_DIR}` to `${PROJECT_SOURCE_DIR}/Code`.
-6. Change `External` to `ThirdParty` in the Models, Chats and Tests CMake files, and in the notice paths in `LICENSE`.
-7. Build from a clean directory and run all tests.
-
-`#include` lines do not change, because `Code/` becomes the include root. Remove this section when the move is complete.
-
 ---
 
 ## 3. Systems and Responsibilities
