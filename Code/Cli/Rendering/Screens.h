@@ -24,6 +24,7 @@ struct PromptInfo
     std::string Input;
     std::size_t Cursor = 0; // Byte offset into Input.
     std::string MotionFrame;
+    std::string Activity;
 };
 
 struct PromptView
