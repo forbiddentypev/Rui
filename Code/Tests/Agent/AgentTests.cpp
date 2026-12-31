@@ -71,7 +71,14 @@ int main()
         Check(Error.empty() && Saved.size() == 1 && Saved[0].Role == MessageRole::User &&
               Saved[0].Content == "one", "user message is saved before the model runs");
     };
-    Agent.Respond("one", Ignore, Cancel);
+    std::vector<Rui::AgentProgress> Progress;
+    Agent.Respond("one", Ignore, Cancel, [&](Rui::AgentProgress Step) { Progress.push_back(Step); });
+    Check(Progress == std::vector<Rui::AgentProgress>{Rui::AgentProgress::Preparing,
+                                                       Rui::AgentProgress::WaitingForModel,
+                                                       Rui::AgentProgress::Responding,
+                                                       Rui::AgentProgress::Completed},
+          "agent reports preparation, model wait, streaming and completion");
+    Progress.clear();
     Model.OnGenerate = {};
     Check(Agent.GetHistory().size() == 2, "a reply is remembered");
     Check(SaveErrors.empty(), "no save errors");
@@ -85,7 +92,9 @@ int main()
     Check(Error.empty(), "load succeeds");
 
     Model.Result = {false, false, "broken"};
-    Agent.Respond("three", Ignore, Cancel);
+    Agent.Respond("three", Ignore, Cancel, [&](Rui::AgentProgress Step) { Progress.push_back(Step); });
+    Check(Progress.back() == Rui::AgentProgress::Failed, "agent reports failed generation");
+    Progress.clear();
     Check(Agent.GetHistory().size() == 4, "a failed turn is forgotten");
     Check(Chats.GetStorage().Load(FirstId, Error).size() == 5, "the failed question was saved");
     Check(Chats.Load(FirstId, Error).size() == 4, "an unanswered user message is dropped on load");
@@ -94,7 +103,11 @@ int main()
     Agent.Respond("four", Ignore, Cancel);
     Check(Agent.GetHistory().size() == 6, "a cancelled partial reply is kept");
     Model.Token.clear();
-    Agent.Respond("five", Ignore, Cancel);
+    Progress.clear();
+    Agent.Respond("five", Ignore, Cancel, [&](Rui::AgentProgress Step) { Progress.push_back(Step); });
+    Check(Progress.back() == Rui::AgentProgress::Cancelled, "agent reports cancellation before a token");
+    Check(std::find(Progress.begin(), Progress.end(), Rui::AgentProgress::Responding) == Progress.end(),
+          "agent does not report streaming before receiving a token");
     Check(Agent.GetHistory().size() == 6, "a cancelled empty reply is forgotten");
 
     // Opening a chat replaces what is sent to the model.

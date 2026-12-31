@@ -63,7 +63,7 @@ void DrawWrydenMark(Canvas& Screen, int Column, int Row)
 
 void DrawStatus(Canvas& Screen, int Column, int Row, int Width, const SystemStatus& Status)
 {
-    const int PanelWidth = std::min(Width, 38);
+    const int PanelWidth = std::min(Width, 80);
     if (PanelWidth < 24)
     {
         return;
@@ -113,7 +113,7 @@ std::vector<std::string> BuildHomeScreen(const HomeInfo& Info, int Columns, bool
         Screen.Horizontal(0, 0, Columns, Color::Accent);
         DrawWrydenMark(Screen, 2, 1);
         Screen.Write(10, 1, "Wryden", Color::Accent);
-        Screen.Write(18, 1, "\xC2\xB7  AI Agent");
+        Screen.Write(18, 1, DetectUnicodeTerminal() ? "\xC2\xB7  AI Agent" : "-  AI Agent");
         const int StatusWidth = Columns >= 140 ? 38 : 34;
         DrawStatus(Screen, Columns - StatusWidth - 1, 7, StatusWidth, Info.Status);
 
@@ -147,16 +147,18 @@ std::vector<std::string> BuildHomeScreen(const HomeInfo& Info, int Columns, bool
         Screen.Horizontal(0, 0, Columns, Color::Accent);
         DrawWrydenMark(Screen, 1, 1);
         Screen.Write(9, 1, "Wryden", Color::Accent);
-        Screen.Write(17, 1, "\xC2\xB7  AI Agent");
-        DrawStatus(Screen, Columns - 35, 7, 34, Info.Status);
+        Screen.Write(17, 1, DetectUnicodeTerminal() ? "\xC2\xB7  AI Agent" : "-  AI Agent");
         int Row = DrawWelcome(Screen, 7, Info.UserName, Columns);
-        Screen.Box(1, Row, Columns - 2, 9, Color::Accent);
+        DrawStatus(Screen, 1, Row, Columns - 2, Info.Status);
+        Row += 8;
+        Screen.Box(1, Row, Columns - 2, 7, Color::Accent);
         Screen.Write(3, Row + 1, "Quick Commands", Color::Accent);
-        DrawEntries(Screen, 3, Row + 3, 11, QuickCommands);
-        Screen.Vertical(Columns / 2 - 1, Row + 2, 5, Color::Border);
-        Screen.Write(Columns / 2 + 1, Row + 1, "Developer Tools", Color::Accent);
-        DrawEntries(Screen, Columns / 2 + 1, Row + 3, 8, DeveloperTools);
-        Row += 11;
+        DrawEntries(Screen, 3, Row + 2, 11, QuickCommands);
+        Row += 8;
+        Screen.Box(1, Row, Columns - 2, 7, Color::Accent);
+        Screen.Write(3, Row + 1, "Developer Tools", Color::Accent);
+        DrawEntries(Screen, 3, Row + 2, 8, DeveloperTools);
+        Row += 8;
         auto Lines = Screen.Lines(Colored);
         Lines.resize(static_cast<std::size_t>(Row));
         return Lines;
@@ -164,17 +166,17 @@ std::vector<std::string> BuildHomeScreen(const HomeInfo& Info, int Columns, bool
 
     Screen.Horizontal(0, 0, Columns, Color::Accent);
     Screen.Write(1, 1, "Wryden", Color::Accent);
-    Screen.Write(9, 1, "\xC2\xB7  AI Agent");
+    Screen.Write(9, 1, DetectUnicodeTerminal() ? "\xC2\xB7  AI Agent" : "-  AI Agent");
     int Row = 3;
     Row = DrawWelcome(Screen, Row, Info.UserName, Columns);
     DrawStatus(Screen, 1, Row, Columns - 2, Info.Status);
     Row += 8;
-    Screen.Box(1, Row, Columns - 2, 13, Color::Accent);
+    Screen.Box(1, Row, Columns - 2, 17, Color::Accent);
     Screen.Write(3, Row + 1, "Quick Commands", Color::Accent);
     DrawEntries(Screen, 3, Row + 3, 10, QuickCommands);
     Screen.Write(3, Row + 8, "Developer Tools", Color::Accent);
     DrawEntries(Screen, 3, Row + 10, 8, DeveloperTools);
-    Row += 14;
+    Row += 18;
 
     auto Lines = Screen.Lines(Colored);
     Lines.resize(static_cast<std::size_t>(Row));
@@ -186,7 +188,6 @@ PromptView BuildPrompt(const PromptInfo& Info, int Columns, bool Colored)
     Columns = std::max(std::min(Columns, MaximumColumns), 20);
     Canvas Screen(Columns, 7);
 
-    MotionController Motion(DetectReducedMotion());
     const std::string Frame = Info.MotionFrame.empty()
                                   ? std::string(DetectUnicodeTerminal() ? "\xE2\x97\x87" : "#")
                                   : Info.MotionFrame;
@@ -236,14 +237,18 @@ PromptView BuildPrompt(const PromptInfo& Info, int Columns, bool Colored)
                  std::string_view(Info.Input).substr(Start, End - Start));
 
     Screen.Horizontal(1, 4, Columns - 2, Color::Dim);
-    const std::string_view Hints =
-        Columns >= 90 ? "Tab: autocomplete | \xE2\x86\x91\xE2\x86\x93: history | Ctrl+C: cancel | Ctrl+D: clear"
-        : Columns >= 60 ? "Tab | \xE2\x86\x91\xE2\x86\x93 | Ctrl+C | Ctrl+D"
-                        : "Tab | up/down | ^C | ^D";
+    const bool Unicode = DetectUnicodeTerminal();
+    const std::string_view HistoryHint = Unicode ? "\xE2\x86\x91\xE2\x86\x93" : "up/down";
+    const std::string Hints = Columns >= 90
+                                  ? "Tab: autocomplete | " + std::string(HistoryHint) +
+                                        ": history | Ctrl+C: cancel | Ctrl+D: clear"
+                              : Columns >= 60
+                                  ? "Tab | " + std::string(HistoryHint) + " | Ctrl+C | Ctrl+D"
+                                  : "Tab | up/down | ^C | ^D";
     Screen.Write(1, 5, Hints, Color::Dim);
     if (Columns >= 62)
     {
-        const std::string_view Brand = "Wryden\xE2\x84\xA2 | Artnae";
+        const std::string_view Brand = Unicode ? "Wryden\xE2\x84\xA2 | Artnae" : "Wryden(TM) | Artnae";
         const int BrandColumn = Columns - 19;
         if (BrandColumn > DisplayWidth(Hints) + 2)
         {

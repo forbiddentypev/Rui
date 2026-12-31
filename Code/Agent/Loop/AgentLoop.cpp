@@ -45,8 +45,14 @@ void AgentLoop::SaveMessage(const ChatMessage& Message)
 
 GenerationResult AgentLoop::Respond(std::string_view Input,
                                     const TokenCallback& OnToken,
-                                    const std::atomic<bool>& Cancel)
+                                    const std::atomic<bool>& Cancel,
+                                    const ProgressCallback& OnProgress)
 {
+    if (OnProgress)
+    {
+        OnProgress(AgentProgress::Preparing);
+    }
+
     // Asked again until known, because the server may start after Wryden.
     if (ContextLength == 0)
     {
@@ -60,12 +66,26 @@ GenerationResult AgentLoop::Respond(std::string_view Input,
     const ChatMessage Question{MessageRole::User, std::string(Input)};
     SaveMessage(Question);
     History.push_back(Question);
+    const std::vector<ChatMessage> Context = BuildContext(History, ContextLength);
+    if (OnProgress)
+    {
+        OnProgress(AgentProgress::WaitingForModel);
+    }
 
     std::string Reply;
+    bool FirstToken = true;
     const GenerationResult Result = Model.Generate(
-        BuildContext(History, ContextLength),
+        Context,
         [&](std::string_view Token)
         {
+            if (FirstToken)
+            {
+                FirstToken = false;
+                if (OnProgress)
+                {
+                    OnProgress(AgentProgress::Responding);
+                }
+            }
             Reply.append(Token);
             OnToken(Token);
         },
@@ -82,6 +102,11 @@ GenerationResult AgentLoop::Respond(std::string_view Input,
     else
     {
         History.pop_back();
+    }
+    if (OnProgress)
+    {
+        OnProgress(Result.Succeeded ? AgentProgress::Completed
+                                   : Result.Cancelled ? AgentProgress::Cancelled : AgentProgress::Failed);
     }
     return Result;
 }

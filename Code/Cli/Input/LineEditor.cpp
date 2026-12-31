@@ -248,7 +248,8 @@ std::size_t LineBuffer::GetCursor() const
 std::optional<std::string> LineEditor::ReadLine(const PromptInfo& State,
                                                 const std::vector<std::string>& Commands,
                                                 const std::function<void()>& OnClear,
-                                                bool Colored)
+                                                bool Colored,
+                                                const std::function<void()>& OnResize)
 {
     const RawMode Mode;
     if (!Mode.IsActive())
@@ -258,6 +259,7 @@ std::optional<std::string> LineEditor::ReadLine(const PromptInfo& State,
     PromptInfo Info = State;
     bool Drawn = false;
     int CursorRow = 0;
+    int LastColumns = 0;
     std::string Pending; // Bytes of a UTF-8 character still arriving.
     const auto Refresh = [&]()
     {
@@ -267,11 +269,32 @@ std::optional<std::string> LineEditor::ReadLine(const PromptInfo& State,
         Draw(View, Drawn);
         Drawn = true;
         CursorRow = View.CursorRow;
+        LastColumns = TerminalColumns();
     };
     Refresh();
 
     while (true)
     {
+        pollfd Input{STDIN_FILENO, POLLIN, 0};
+        const int Ready = poll(&Input, 1, 120);
+        if (Ready == 0)
+        {
+            if (TerminalColumns() != LastColumns)
+            {
+                if (OnResize)
+                {
+                    Erase(CursorRow);
+                    OnResize();
+                    Drawn = false;
+                }
+                Refresh();
+            }
+            continue;
+        }
+        if (Ready < 0)
+        {
+            continue;
+        }
         const auto Read = ReadByte();
         if (!Read)
         {

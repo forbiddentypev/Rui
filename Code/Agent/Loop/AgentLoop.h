@@ -8,10 +8,21 @@
 namespace Rui
 {
 
+enum class AgentProgress
+{
+    Preparing,
+    WaitingForModel,
+    Responding,
+    Completed,
+    Failed,
+    Cancelled
+};
+
 class AgentLoop
 {
 public:
     using ErrorCallback = std::function<void(std::string_view)>;
+    using ProgressCallback = std::function<void(AgentProgress)>;
 
     AgentLoop(ModelClient& ActiveModel, ChatSessionManager& Chats, ErrorCallback OnError = {});
 
@@ -21,7 +32,8 @@ public:
 
     GenerationResult Respond(std::string_view Input,
                              const TokenCallback& OnToken,
-                             const std::atomic<bool>& Cancel);
+                             const std::atomic<bool>& Cancel,
+                             const ProgressCallback& OnProgress = {});
     const std::vector<ChatMessage>& GetHistory() const;
     const std::string& GetChatId() const;
 
