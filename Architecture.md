@@ -4,7 +4,7 @@
  
 Rui is a native, lightweight, modular AI agent written in C++ and used primarily through its CLI.
  
-Rui is the agent. A language model is its brain. Alaitake, a separate project, is intended to be that model, but Rui works with any model that has an adapter.
+Rui is the agent. A language model is its brain. Ysolenne, a separate project, is intended to be that model, but Rui works with any model that has an adapter.
  
 The project prioritises:
  
@@ -36,7 +36,7 @@ Rui/
 │   ├── CMakeLists.txt
 │   ├── PCH/           Precompiled header
 │   ├── Core/          Errors, Config, Log, Messages
-│   ├── Models/        Interface, LlamaCpp, Alaitake
+│   ├── Models/        Interface, LlamaCpp, Ysolenne
 │   ├── Agent/         Main loop, context
 │   ├── Chats/
 │   ├── Memory/
@@ -116,7 +116,7 @@ Core/
 Models/
 ├── Interface/
 ├── LlamaCpp/
-├── Alaitake/
+├── Ysolenne/
 └── Models.h
 ```
  
@@ -124,7 +124,7 @@ Models/
 |---|---|
 | Interface | The model contract: generate, stream, cancel, report limits and capabilities. |
 | LlamaCpp | Adapter for a local llama.cpp server. |
-| Alaitake | Adapter for the Alaitake HTTP API. |
+| Ysolenne | Adapter for the Ysolenne HTTP API. |
  
 Adapters talk to a local server. Rui does not link model code into its executable.
  
