@@ -26,31 +26,32 @@ The target device is an Honor X7b (8 GB RAM, 256 GB storage) running Android wit
  
 ```text
 Rui/
+├── CMakeLists.txt
 ├── AGENTS.md
 ├── Architecture.md
 ├── NewTask.md
 ├── README.md
 ├── LICENSE
-├── CMakeLists.txt
-├── PCH/
-│   └── PCH.h
-├── Core/
-├── Models/
-├── Agent/
-├── Chats/
-├── Memory/
-├── Personality/
-├── Permissions/
-├── Tools/
-├── Skills/
-├── Cli/
-├── Tests/
-├── External/
-└── Documentation/
+├── Code/              All project-owned code
+│   ├── CMakeLists.txt
+│   ├── PCH/           Precompiled header
+│   ├── Core/          Errors, Config, Log, Messages
+│   ├── Models/        Interface, LlamaCpp, Alaitake
+│   ├── Agent/         Main loop, context
+│   ├── Chats/
+│   ├── Memory/
+│   ├── Personality/
+│   ├── Permissions/
+│   ├── Tools/
+│   ├── Skills/
+│   ├── Cli/           Commands, rendering
+│   └── Tests/
+├── ThirdParty/        Third-party code
+└── Docs/              Further documentation
 ```
  
 This is the authoritative top-level organisation.
- 
+
 | File / Directory | Responsibility |
 |---|---|
 | AGENTS.md | Mandatory contributor and agent instructions. |
@@ -59,15 +60,30 @@ This is the authoritative top-level organisation.
 | README.md | Introduction and usage. |
 | LICENSE | Project and third-party licensing. |
 | CMakeLists.txt | Root build configuration. |
-| PCH/ | Central precompiled header. |
-| Tests/ | Automated tests. |
-| External/ | Third-party dependencies and submodules. |
-| Documentation/ | Further documentation. |
- 
-The remaining directories are Rui's systems.
- 
+| Code/ | All project-owned source, headers and tests. |
+| ThirdParty/ | Third-party dependencies and submodules. |
+| Docs/ | Further documentation. |
+
+Inside `Code/`, `PCH/` holds the central precompiled header and `Tests/` the automated tests. The remaining directories are Rui's systems.
+
+The root holds no source or header files.
+
+### 2.1 Migration Status
+
+The code has not been moved to this layout yet. Until it is, the files are at their old root paths. The move must not change behaviour.
+
+1. Move `PCH/`, `Tests/` and the ten system directories into `Code/` with `git mv`, so history is kept.
+2. Rename `External/` to `ThirdParty/` and `Documentation/` to `Docs/`.
+3. Keep `project`, the C++ settings, options, `RuiBuildOptions` and `RuiConfigureTarget` in the root `CMakeLists.txt`, then `add_subdirectory(Code)`.
+4. Add `Code/CMakeLists.txt` to add the systems and, when `RuiBuildTests` is on, `Tests`. Keep `enable_testing()` in the root file, so `ctest` still works from the build directory.
+5. Change the include root and the PCH path from `${PROJECT_SOURCE_DIR}` to `${PROJECT_SOURCE_DIR}/Code`.
+6. Change `External` to `ThirdParty` in the Models, Chats and Tests CMake files, and in the notice paths in `LICENSE`.
+7. Build from a clean directory and run all tests.
+
+`#include` lines do not change, because `Code/` becomes the include root. Remove this section when the move is complete.
+
 ---
- 
+
 ## 3. Systems and Responsibilities
  
 Every system has subsystem directories and one umbrella header. No other source or header file sits directly in a system directory.
@@ -279,7 +295,7 @@ Dependencies never point the other way. Where a lower system must call upwards, 
  
 ## 6. Precompiled Header
  
-Location: `PCH/PCH.h`.
+Location: `Code/PCH/PCH.h`.
  
 Every Rui-owned `.h` and `.cpp` file includes it first. No standard C++ library header is included anywhere else. It contains no Rui headers and no third-party headers.
  
@@ -294,7 +310,7 @@ CMake configures it with `target_precompile_headers` for every Rui-owned target.
  
 ## 7. Umbrella Headers
  
-Each system exposes one umbrella header, such as `Core/Core.h` or `Tools/Tools.h`, which aggregates its public headers.
+Each system exposes one umbrella header, such as `Code/Core/Core.h` or `Code/Tools/Tools.h`, which aggregates its public headers. `Code/` is the include root, so they are included as `<Core/Core.h>` and `<Tools/Tools.h>`.
  
 - Cross-system includes use the umbrella header only.
 - Same-system headers may be included directly.
@@ -306,22 +322,23 @@ Each system exposes one umbrella header, such as `Core/Core.h` or `Tools/Tools.h
  
 ```text
 CMakeLists.txt
-├── Core/CMakeLists.txt         RuiCore
-├── Models/CMakeLists.txt       RuiModels
-├── Chats/CMakeLists.txt        RuiChats
-├── Memory/CMakeLists.txt       RuiMemory
-├── Personality/CMakeLists.txt  RuiPersonality
-├── Permissions/CMakeLists.txt  RuiPermissions
-├── Skills/CMakeLists.txt       RuiSkills
-├── Tools/CMakeLists.txt        RuiTools
-├── Agent/CMakeLists.txt        RuiAgent
-├── Cli/CMakeLists.txt          RuiCli and Rui
-└── Tests/CMakeLists.txt        Test executables
+└── Code/CMakeLists.txt
+    ├── Core/CMakeLists.txt         RuiCore
+    ├── Models/CMakeLists.txt       RuiModels
+    ├── Chats/CMakeLists.txt        RuiChats
+    ├── Memory/CMakeLists.txt       RuiMemory
+    ├── Personality/CMakeLists.txt  RuiPersonality
+    ├── Permissions/CMakeLists.txt  RuiPermissions
+    ├── Skills/CMakeLists.txt       RuiSkills
+    ├── Tools/CMakeLists.txt        RuiTools
+    ├── Agent/CMakeLists.txt        RuiAgent
+    ├── Cli/CMakeLists.txt          RuiCli and Rui
+    └── Tests/CMakeLists.txt        Test executables
 ```
  
-The root file sets the project, C++ standard and global options, and adds each directory.
+The root file sets the project, C++ standard and global options, and adds `Code/`, which adds each directory.
  
-`Rui` is the executable, built from `Cli/Application/Main.cpp` and linked against `RuiCli`. `Main.cpp` is not part of the `RuiCli` library.
+`Rui` is the executable, built from `Code/Cli/Application/Main.cpp` and linked against `RuiCli`. `Main.cpp` is not part of the `RuiCli` library.
  
 ---
  
@@ -333,7 +350,7 @@ Settings, chats, memories, personality profiles, user skills and model files are
  
 ## 10. Third-Party Dependencies
  
-All third-party code resides in `External/` and is documented in `LICENSE` with its origin, version, licence and notices.
+All third-party code resides in `ThirdParty/` and is documented in `LICENSE` with its origin, version, licence and notices.
  
 Prefer header-only libraries, then prebuilt or system-installed packages. Do not build large libraries from source without explicit authorisation. See `AGENTS.md` for the full rules.
  

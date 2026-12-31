@@ -55,7 +55,7 @@ If a genuine architectural change is necessary, explain its justification and do
  
 **Rui is a C++ project. No Python is to be written for it.**
  
-The only exception is code imported within a submodule under `External/`.
+The only exception is code imported within a submodule under `ThirdParty/`.
  
 ### 2.2 Core Boundaries
  
@@ -85,23 +85,26 @@ Rui/
 ├── NewTask.md
 ├── README.md
 ├── LICENSE
-├── PCH/          Precompiled header
-├── Core/         Errors, Config, Log, Messages
-├── Models/       Interface, LlamaCpp,
-│                 Alaitake
-├── Agent/        Main loop, context
-├── Chats/
-├── Memory/
-├── Personality/
-├── Permissions/
-├── Tools/
-├── Skills/
-├── Cli/          Commands, rendering
-├── Tests/
-├── External/     Third-party code
-└── Documentation/
+├── Code/              All project-owned code
+│   ├── CMakeLists.txt
+│   ├── PCH/           Precompiled header
+│   ├── Core/          Errors, Config, Log, Messages
+│   ├── Models/        Interface, LlamaCpp, Alaitake
+│   ├── Agent/         Main loop, context
+│   ├── Chats/
+│   ├── Memory/
+│   ├── Personality/
+│   ├── Permissions/
+│   ├── Tools/
+│   ├── Skills/
+│   ├── Cli/           Commands, rendering
+│   └── Tests/
+├── ThirdParty/        Third-party code
+└── Docs/              Further documentation
 ```
  
+**All project-owned source, headers and tests live under `Code/`.** Only build entry points, project documents, `ThirdParty/` and `Docs/` sit outside it. Never add a system directory to the repository root.
+
 Additional files and subdirectories are permitted when they respect the architecture.
  
 `UI` and `Plugins` are future systems. Do not create them until a task calls for them.
@@ -115,27 +118,29 @@ The systems are `Core`, `Models`, `Agent`, `Chats`, `Memory`, `Personality`, `Pe
 Valid:
  
 ```text
-Core/Core.h
-Core/Errors/Error.h
-Core/Errors/Error.cpp
-Cli/Application/Main.cpp
+Code/Core/Core.h
+Code/Core/Errors/Error.h
+Code/Core/Errors/Error.cpp
+Code/Cli/Application/Main.cpp
 ```
  
 Invalid:
  
 ```text
-Core/Error.h
-Core/Error.cpp
-Cli/Main.cpp
+Code/Core/Error.h
+Code/Core/Error.cpp
+Code/Cli/Main.cpp
 ```
  
-`CMakeLists.txt` files are permitted build configuration. `PCH`, `Tests`, `External` and `Documentation` are not systems and need no umbrella header.
+`CMakeLists.txt` files are permitted build configuration. `PCH`, `Tests`, `ThirdParty` and `Docs` are not systems and need no umbrella header.
  
 ---
  
 ## 4. Umbrella Headers — STRICT
  
-Every system exposes exactly one umbrella header at the root of its directory, named after it: `Core/Core.h`, `Models/Models.h`, `Agent/Agent.h`, and so on.
+Every system exposes exactly one umbrella header at the root of its directory, named after it: `Code/Core/Core.h`, `Code/Models/Models.h`, `Code/Agent/Agent.h`, and so on.
+
+`Code/` is the include root, so include paths do not contain `Code/`.
  
 Each umbrella header aggregates its system's public headers.
  
@@ -178,7 +183,7 @@ Outdated umbrella headers are not acceptable.
  
 ## 5. Central Precompiled Header — MANDATORY
  
-Rui uses one central PCH: `PCH/PCH.h`.
+Rui uses one central PCH: `Code/PCH/PCH.h`.
  
 **No Rui-owned source or header file may directly include standard C++ library headers. All of them are included through `PCH.h`.**
  
@@ -209,7 +214,7 @@ The PCH must not contain Rui system headers or replace the umbrella architecture
  
 ## 6. Third-Party Management
  
-**All third-party dependencies, vendored repositories and Git submodules are placed inside `External/`.**
+**All third-party dependencies, vendored repositories and Git submodules are placed inside `ThirdParty/`.**
  
 Before introducing a dependency:
  
@@ -230,7 +235,9 @@ Dependency rules:
  
 ## 7. CMake Architecture
  
-The root `CMakeLists.txt` declares the project, sets the C++ standard and project-wide options, and adds each system and `Tests`.
+The root `CMakeLists.txt` declares the project, sets the C++ standard and project-wide options, and adds `Code/`.
+
+`Code/CMakeLists.txt` adds each system and `Tests`.
  
 Each system has its own `CMakeLists.txt`, which:
  
@@ -238,7 +245,7 @@ Each system has its own `CMakeLists.txt`, which:
 - Configures include directories and the PCH.
 - Links only the targets allowed by the dependency direction.
  
-`Cli/CMakeLists.txt` also defines the `Rui` executable, whose entry point is `Cli/Application/Main.cpp`.
+`Code/Cli/CMakeLists.txt` also defines the `Rui` executable, whose entry point is `Code/Cli/Application/Main.cpp`.
  
 Do not switch to shared libraries or runtime module loading without an explicit architectural decision.
  
@@ -246,7 +253,7 @@ Do not switch to shared libraries or runtime module loading without an explicit 
  
 ## 8. Testing
  
-Tests live in `Tests/`, organised in one subdirectory per system.
+Tests live in `Code/Tests/`, organised in one subdirectory per system.
  
 - Tests must not require a running model unless the task is about model integration.
 - Use a fake model behind the model interface to test the agent loop.
@@ -545,7 +552,8 @@ A task is not complete until:
 - [ ] Dependency direction and CMake targets are correct.
 - [ ] Tools cannot bypass Permissions.
 - [ ] No user data or model files are committed.
-- [ ] Third-party dependencies are in External/.
+- [ ] Third-party dependencies are in ThirdParty/.
+- [ ] All project-owned code is under `Code/`.
 - [ ] Third-party licensing is documented.
 - [ ] PascalCase naming is respected.
 - [ ] Existing functionality has been reused where appropriate.
