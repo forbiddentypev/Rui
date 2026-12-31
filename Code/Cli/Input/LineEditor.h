@@ -45,7 +45,8 @@ public:
     std::optional<std::string> ReadLine(const PromptInfo& State,
                                         const std::vector<std::string>& Commands,
                                         const std::function<void()>& OnClear,
-                                        bool Colored);
+                                        bool Colored,
+                                        const std::function<void()>& OnResize = {});
 
 private:
     LineBuffer Buffer;

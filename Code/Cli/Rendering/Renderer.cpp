@@ -12,17 +12,22 @@ Renderer::Renderer(std::ostream& TargetStream)
 
 void Renderer::ShowBanner(std::string_view Version) const
 {
+    const std::lock_guard Lock(StreamMutex);
     Stream << "Wryden " << Version << "\nType /help for commands.\n";
 }
 
 void Renderer::ShowPrompt() const
 {
+    const std::lock_guard Lock(StreamMutex);
+    FinishActivityLocked();
     Stream << "wryden> " << std::flush;
 }
 
 // Control characters are removed so model output cannot drive the terminal.
 void Renderer::ShowToken(std::string_view Token) const
 {
+    const std::lock_guard Lock(StreamMutex);
+    FinishActivityLocked();
     for (const char Character : Token)
     {
         const auto Byte = static_cast<unsigned char>(Character);
@@ -36,7 +41,77 @@ void Renderer::ShowToken(std::string_view Token) const
 
 void Renderer::ShowLine(std::string_view Text) const
 {
+    const std::lock_guard Lock(StreamMutex);
+    FinishActivityLocked();
     Stream << Text << '\n';
+}
+
+void Renderer::ShowActivityFrame(const std::vector<std::string>& Lines) const
+{
+    if (Lines.empty())
+    {
+        return;
+    }
+    const std::lock_guard Lock(StreamMutex);
+    if (!ActivityVisible)
+    {
+        for (const std::string& Line : Lines)
+        {
+            Stream << Line << "\r\n";
+        }
+        ActivityRows = Lines.size();
+        if (ActivityRows > 1)
+        {
+            Stream << "\x1b[" << ActivityRows - 1 << "A";
+        }
+        Stream << '\r';
+        ActivityVisible = true;
+    }
+    else
+    {
+        Stream << '\r';
+        const std::size_t Rows = std::max(ActivityRows, Lines.size());
+        for (std::size_t Index = 0; Index < Rows; ++Index)
+        {
+            Stream << "\x1b[2K";
+            if (Index < Lines.size())
+            {
+                Stream << Lines[Index];
+            }
+            if (Index + 1 < Rows)
+            {
+                Stream << "\r\n";
+            }
+        }
+        ActivityRows = Rows;
+        if (ActivityRows > 1)
+        {
+            Stream << "\x1b[" << ActivityRows - 1 << "A";
+        }
+        Stream << '\r';
+    }
+    Stream << std::flush;
+}
+
+void Renderer::FinishActivityLocked() const
+{
+    if (!ActivityVisible)
+    {
+        return;
+    }
+    if (ActivityRows > 1)
+    {
+        Stream << "\x1b[" << ActivityRows - 1 << "B";
+    }
+    Stream << "\r\n" << std::flush;
+    ActivityVisible = false;
+    ActivityRows = 0;
+}
+
+void Renderer::FinishActivity() const
+{
+    const std::lock_guard Lock(StreamMutex);
+    FinishActivityLocked();
 }
 
 }

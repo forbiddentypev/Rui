@@ -47,6 +47,12 @@ int main()
     Check(!Motion.GeometricFrame().empty(), "thinking motion has a frame");
     Motion.SetState(Rui::MotionState::Tool);
     Check(!Motion.SpinnerFrame().empty(), "tool motion has a spinner");
+    Rui::MotionController AsciiMotion(true);
+    AsciiMotion.SetUnicode(false);
+    Check(AsciiMotion.GeometricFrame() == "#" && AsciiMotion.SpinnerFrame() == "-",
+          "reduced-motion indicators have fixed-width ASCII fallbacks");
+    Check(AsciiMotion.StepIndicator(Rui::MotionStepState::Failed) == "[!]",
+          "failed steps have an ASCII fallback");
     const std::vector<Rui::MotionStep> Steps{
         {"Understanding request", Rui::MotionStepState::Complete},
         {"Searching project files", Rui::MotionStepState::Active},
@@ -55,6 +61,22 @@ int main()
     Check(StepsView.find("Understanding request") != std::string::npos &&
               StepsView.find("Preparing response") != std::string::npos,
           "step tracker renders pending and completed operations");
+
+    std::ostringstream AnimatedOutput;
+    Rui::Renderer AnimatedRenderer(AnimatedOutput);
+    Rui::MotionAnimator Animator(AnimatedRenderer, true, false);
+    Animator.Start();
+    Animator.Update(Rui::MotionPhase::WaitingForModel);
+    Animator.Update(Rui::MotionPhase::Responding);
+    Animator.BeginStreaming();
+    AnimatedRenderer.ShowToken("streamed");
+    Animator.Finish(true, false);
+    const std::string AnimatedText = AnimatedOutput.str();
+    Check(AnimatedText.find("Waiting for model") != std::string::npos,
+          "animated tracker reflects model wait");
+    Check(AnimatedText.find("streamed") != std::string::npos &&
+              AnimatedText.find("response ready") != std::string::npos,
+          "streaming output is preserved and completion is shown");
 
     Rui::LineBuffer Buffer;
     Buffer.Insert("h\xC3\xA9");
@@ -80,7 +102,7 @@ int main()
     Rui::PromptInfo Prompt;
     Prompt.Input = std::string(300, 'x');
     Prompt.Cursor = Prompt.Input.size();
-    for (int Columns = 40; Columns <= 160; ++Columns)
+    for (int Columns = 20; Columns <= 160; ++Columns)
     {
         for (const std::string& Line : Rui::BuildHomeScreen(Home, Columns, false))
         {

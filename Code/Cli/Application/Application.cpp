@@ -9,6 +9,7 @@
 #include "Cli/Commands/CommandDispatcher.h"
 #include "Cli/Input/Interrupt.h"
 #include "Cli/Input/LineEditor.h"
+#include "Cli/Rendering/Motion.h"
 #include "Cli/Rendering/Renderer.h"
 #include "Cli/Rendering/Screens.h"
 
@@ -149,9 +150,15 @@ int RunInteractive(const std::string& Url)
             Output.ShowLine(Line);
         }
     };
+    const auto RedrawHome = [&]()
+    {
+        std::cout << "\x1b[H\x1b[2J\x1b[3J";
+        ShowHome();
+    };
 
     const TerminalTheme Theme(Interactive, Colored);
     LineEditor Editor;
+    MotionController IdleMotion(DetectReducedMotion());
     if (Interactive)
     {
         // A short pause gives the first CPU reading something to measure.
@@ -200,15 +207,13 @@ int RunInteractive(const std::string& Url)
             PromptInfo State;
             State.Online = Online;
             State.Message = Online ? "Ready for your command..." : "Start llama-server.";
+            State.MotionFrame = std::string(IdleMotion.GeometricFrame());
             const auto Entered = Editor.ReadLine(
                 State,
                 CommandNames(),
-                [&]()
-                {
-                    std::cout << "\x1b[H\x1b[2J\x1b[3J";
-                    ShowHome();
-                },
-                Colored);
+                RedrawHome,
+                Colored,
+                RedrawHome);
             if (!Entered)
             {
                 return 0;
@@ -240,7 +245,11 @@ int RunInteractive(const std::string& Url)
         }
         if (Result.ShowStatus)
         {
+            MotionAnimator Activity(Output, Interactive, Colored);
+            Activity.Start();
+            Activity.Update(MotionPhase::Tool);
             CheckModel();
+            Activity.Finish(true, false);
             ShowHome();
         }
         if (Result.ListChats)
@@ -316,11 +325,33 @@ int RunInteractive(const std::string& Url)
         if (!Result.Message.empty())
         {
             const InterruptScope Interrupt;
+            MotionAnimator Activity(Output, Interactive, Colored);
+            Activity.Start();
             const GenerationResult Reply = Agent.Respond(
                 Result.Message,
                 [&](std::string_view Token) { Output.ShowToken(Token); },
-                Interrupt.GetFlag());
-            Output.ShowLine("");
+                Interrupt.GetFlag(),
+                [&](AgentProgress Progress)
+                {
+                    switch (Progress)
+                    {
+                    case AgentProgress::Preparing:
+                        Activity.Update(MotionPhase::Preparing);
+                        break;
+                    case AgentProgress::WaitingForModel:
+                        Activity.Update(MotionPhase::WaitingForModel);
+                        break;
+                    case AgentProgress::Responding:
+                        Activity.Update(MotionPhase::Responding);
+                        Activity.BeginStreaming();
+                        break;
+                    case AgentProgress::Completed:
+                    case AgentProgress::Failed:
+                    case AgentProgress::Cancelled:
+                        break;
+                    }
+                });
+            Activity.Finish(Reply.Succeeded, Reply.Cancelled);
             if (Reply.Succeeded != Online && !Reply.Cancelled)
             {
                 CheckModel();
