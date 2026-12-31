@@ -1,6 +1,6 @@
-add_library(RuiAgent STATIC
+add_library(WrydenAgent STATIC
     Context/ContextBuilder.cpp
     Loop/AgentLoop.cpp
 )
-RuiConfigureTarget(RuiAgent)
-target_link_libraries(RuiAgent PUBLIC RuiCore RuiModels RuiChats RuiMemory RuiPersonality RuiPermissions RuiSkills RuiTools)
+WrydenConfigureTarget(WrydenAgent)
+target_link_libraries(WrydenAgent PUBLIC WrydenCore WrydenModels WrydenChats WrydenMemory WrydenPersonality WrydenPermissions WrydenSkills WrydenTools)

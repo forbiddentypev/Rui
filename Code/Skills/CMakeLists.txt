@@ -1,4 +1,4 @@
-add_library(RuiSkills STATIC Skills.h)
-set_target_properties(RuiSkills PROPERTIES LINKER_LANGUAGE CXX)
-RuiConfigureTarget(RuiSkills)
-target_link_libraries(RuiSkills PUBLIC RuiCore)
+add_library(WrydenSkills STATIC Skills.h)
+set_target_properties(WrydenSkills PROPERTIES LINKER_LANGUAGE CXX)
+WrydenConfigureTarget(WrydenSkills)
+target_link_libraries(WrydenSkills PUBLIC WrydenCore)

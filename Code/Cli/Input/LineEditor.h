@@ -4,7 +4,7 @@
 
 #include "Cli/Rendering/Screens.h"
 
-namespace Rui
+namespace Wryden
 {
 
 // The editable input line and its history, independent of the terminal.

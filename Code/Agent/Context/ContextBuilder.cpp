@@ -4,7 +4,7 @@
 
 #include "Agent/Context/ContextBuilder.h"
 
-namespace Rui
+namespace Wryden
 {
 
 std::vector<ChatMessage> BuildContext(const std::vector<ChatMessage>& History, std::size_t ContextLength)

@@ -2,7 +2,7 @@
 
 #include "Core/Config/DataDirectory.h"
 
-namespace Rui
+namespace Wryden
 {
 
 namespace
@@ -24,14 +24,6 @@ DataDirectoryResult GetDataDirectory()
     {
         Result.Succeeded = true;
         Result.Path = std::filesystem::path(WrydenHome);
-        return Result;
-    }
-
-    const char* LegacyRuiHome = std::getenv("RUI_HOME");
-    if (HasValue(LegacyRuiHome))
-    {
-        Result.Succeeded = true;
-        Result.Path = std::filesystem::path(LegacyRuiHome);
         return Result;
     }
 

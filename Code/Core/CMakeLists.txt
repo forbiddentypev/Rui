@@ -1,6 +1,6 @@
-add_library(RuiCore STATIC
+add_library(WrydenCore STATIC
     Config/DataDirectory.cpp
     Config/Version.cpp
 )
-RuiConfigureTarget(RuiCore)
-target_compile_definitions(RuiCore PRIVATE RuiVersionText="${PROJECT_VERSION}")
+WrydenConfigureTarget(WrydenCore)
+target_compile_definitions(WrydenCore PRIVATE WrydenVersionText="${PROJECT_VERSION}")

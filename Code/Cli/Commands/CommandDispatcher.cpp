@@ -4,7 +4,7 @@
 
 #include "Cli/Commands/CommandDispatcher.h"
 
-namespace Rui
+namespace Wryden
 {
 
 namespace

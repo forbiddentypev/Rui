@@ -4,7 +4,7 @@
 
 #include "Chats/Sessions/ChatSessions.h"
 
-namespace Rui
+namespace Wryden
 {
 
 namespace

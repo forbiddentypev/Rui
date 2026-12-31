@@ -2,7 +2,7 @@
 
 #include <PCH/PCH.h>
 
-namespace Rui::Testing
+namespace Wryden::Testing
 {
 
 inline int FailureCount = 0;

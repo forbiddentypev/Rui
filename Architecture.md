@@ -1,10 +1,10 @@
-# Rui Architecture
+# Wryden Architecture
  
 ## 1. Introduction
  
-Rui is a native, lightweight, modular AI agent written in C++ and used primarily through its CLI.
+Wryden is a native, lightweight, modular AI agent written in C++ and used primarily through its CLI.
  
-Rui is the agent. A language model is its brain. Ysolenne, a separate project, is intended to be that model, but Rui works with any model that has an adapter.
+Wryden is the agent. A language model is its brain. Ysolenne, a separate project, is intended to be that model, but Wryden works with any model that has an adapter.
  
 The project prioritises:
  
@@ -25,7 +25,7 @@ The target device is an Honor X7b (8 GB RAM, 256 GB storage) running Android wit
 ## 2. Repository Structure
  
 ```text
-Rui/
+Wryden/
 ├── CMakeLists.txt
 ├── AGENTS.md
 ├── Architecture.md
@@ -64,7 +64,7 @@ This is the authoritative top-level organisation.
 | ThirdParty/ | Third-party dependencies and submodules. |
 | Docs/ | Further documentation. |
 
-Inside `Code/`, `PCH/` holds the central precompiled header and `Tests/` the automated tests. The remaining directories are Rui's systems.
+Inside `Code/`, `PCH/` holds the central precompiled header and `Tests/` the automated tests. The remaining directories are Wryden's systems.
 
 The root holds no source or header files.
 
@@ -96,7 +96,7 @@ Core/
  
 ### 3.2 Models
  
-**Purpose:** Connect Rui to language models. Only this system knows which model is running.
+**Purpose:** Connect Wryden to language models. Only this system knows which model is running.
  
 ```text
 Models/
@@ -112,7 +112,7 @@ Models/
 | LlamaCpp | Adapter for a local llama.cpp server. |
 | Ysolenne | Adapter for the Ysolenne HTTP API. |
  
-Adapters talk to a local server. Rui does not link model code into its executable.
+Adapters talk to a local server. Wryden does not link model code into its executable.
  
 ### 3.3 Agent
  
@@ -148,7 +148,7 @@ Chats/
  
 ### 3.5 Memory
  
-**Purpose:** Keep what Rui should remember across chats.
+**Purpose:** Keep what Wryden should remember across chats.
  
 ```text
 Memory/
@@ -164,7 +164,7 @@ Memory/
  
 ### 3.6 Personality
  
-**Purpose:** Define how Rui behaves and speaks.
+**Purpose:** Define how Wryden behaves and speaks.
  
 ```text
 Personality/
@@ -178,7 +178,7 @@ Personality/
  
 ### 3.7 Permissions
  
-**Purpose:** Decide what Rui is allowed to do.
+**Purpose:** Decide what Wryden is allowed to do.
  
 ```text
 Permissions/
@@ -196,7 +196,7 @@ Anything not explicitly allowed requires approval.
  
 ### 3.8 Tools
  
-**Purpose:** Let Rui act.
+**Purpose:** Let Wryden act.
  
 ```text
 Tools/
@@ -210,7 +210,7 @@ Tools/
 |---|---|
 | Registry | Register and describe tools. |
 | Execution | Validate requests, check permission and run tools. |
-| BuiltIn | Tools shipped with Rui. |
+| BuiltIn | Tools shipped with Wryden. |
  
 Image generation, voice and other tools are added under this system. `Execution` is the only way to run a tool.
  
@@ -232,7 +232,7 @@ Skills/
  
 ### 3.10 Cli
  
-**Purpose:** The user's interface to Rui.
+**Purpose:** The user's interface to Wryden.
  
 ```text
 Cli/
@@ -258,7 +258,7 @@ Cli/
  
 | System | May depend on |
 |---|---|
-| Core | No Rui system |
+| Core | No Wryden system |
 | Models, Chats, Memory, Personality, Permissions, Skills | Core |
 | Tools | Core, Permissions |
 | Agent | All of the above |
@@ -283,14 +283,14 @@ Dependencies never point the other way. Where a lower system must call upwards, 
  
 Location: `Code/PCH/PCH.h`.
  
-Every Rui-owned `.h` and `.cpp` file includes it first. No standard C++ library header is included anywhere else. It contains no Rui headers and no third-party headers.
+Every Wryden-owned `.h` and `.cpp` file includes it first. No standard C++ library header is included anywhere else. It contains no Wryden headers and no third-party headers.
  
 ```cpp
 #include <PCH/PCH.h>
 #include <Core/Core.h>
 ```
  
-CMake configures it with `target_precompile_headers` for every Rui-owned target.
+CMake configures it with `target_precompile_headers` for every Wryden-owned target.
  
 ---
  
@@ -309,22 +309,22 @@ Each system exposes one umbrella header, such as `Code/Core/Core.h` or `Code/Too
 ```text
 CMakeLists.txt
 └── Code/CMakeLists.txt
-    ├── Core/CMakeLists.txt         RuiCore
-    ├── Models/CMakeLists.txt       RuiModels
-    ├── Chats/CMakeLists.txt        RuiChats
-    ├── Memory/CMakeLists.txt       RuiMemory
-    ├── Personality/CMakeLists.txt  RuiPersonality
-    ├── Permissions/CMakeLists.txt  RuiPermissions
-    ├── Skills/CMakeLists.txt       RuiSkills
-    ├── Tools/CMakeLists.txt        RuiTools
-    ├── Agent/CMakeLists.txt        RuiAgent
-    ├── Cli/CMakeLists.txt          RuiCli and Rui
+    ├── Core/CMakeLists.txt         WrydenCore
+    ├── Models/CMakeLists.txt       WrydenModels
+    ├── Chats/CMakeLists.txt        WrydenChats
+    ├── Memory/CMakeLists.txt       WrydenMemory
+    ├── Personality/CMakeLists.txt  WrydenPersonality
+    ├── Permissions/CMakeLists.txt  WrydenPermissions
+    ├── Skills/CMakeLists.txt       WrydenSkills
+    ├── Tools/CMakeLists.txt        WrydenTools
+    ├── Agent/CMakeLists.txt        WrydenAgent
+    ├── Cli/CMakeLists.txt          WrydenCli and Wryden
     └── Tests/CMakeLists.txt        Test executables
 ```
  
 The root file sets the project, C++ standard and global options, and adds `Code/`, which adds each directory.
  
-`Rui` is the executable, built from `Code/Cli/Application/Main.cpp` and linked against `RuiCli`. `Main.cpp` is not part of the `RuiCli` library.
+`Wryden` is the executable, built from `Code/Cli/Application/Main.cpp` and linked against `WrydenCli`. `Main.cpp` is not part of the `WrydenCli` library.
  
 ---
  
@@ -344,7 +344,7 @@ Prefer header-only libraries, then prebuilt or system-installed packages. Do not
  
 ## 11. Naming Convention
  
-Rui uses PascalCase for project-owned directories, files and identifiers. Tool-required names and third-party code keep their own conventions.
+Wryden uses PascalCase for project-owned directories, files and identifiers. Tool-required names and third-party code keep their own conventions.
  
 ---
  
@@ -352,5 +352,5 @@ Rui uses PascalCase for project-owned directories, files and identifiers. Tool-r
  
 - `UI` and `Plugins` are future systems. They are added only when a task requires them.
 - New systems follow the same directory, umbrella, PCH and naming rules.
-- Rui evolves through practical implementation, not speculative infrastructure.
+- Wryden evolves through practical implementation, not speculative infrastructure.
  

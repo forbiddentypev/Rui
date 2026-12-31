@@ -4,7 +4,7 @@
 
 #include "Models/Interface/ModelClient.h"
 
-namespace Rui
+namespace Wryden
 {
 
 // Reads the server-sent events of an OpenAI-style chat completion stream.

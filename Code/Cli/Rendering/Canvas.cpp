@@ -3,7 +3,7 @@
 #include "Cli/Rendering/Canvas.h"
 #include "Cli/Rendering/Motion.h"
 
-namespace Rui
+namespace Wryden
 {
 
 namespace

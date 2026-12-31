@@ -5,7 +5,7 @@
 #include <sys/statvfs.h>
 #include <sys/sysinfo.h>
 
-namespace Rui
+namespace Wryden
 {
 
 namespace

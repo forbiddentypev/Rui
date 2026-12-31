@@ -2,7 +2,7 @@
 
 #include <PCH/PCH.h>
 
-namespace Rui
+namespace Wryden
 {
 
 // Values are "n/a" when the system does not allow reading them.

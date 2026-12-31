@@ -1,4 +1,4 @@
-add_library(RuiPersonality STATIC Personality.h)
-set_target_properties(RuiPersonality PROPERTIES LINKER_LANGUAGE CXX)
-RuiConfigureTarget(RuiPersonality)
-target_link_libraries(RuiPersonality PUBLIC RuiCore)
+add_library(WrydenPersonality STATIC Personality.h)
+set_target_properties(WrydenPersonality PROPERTIES LINKER_LANGUAGE CXX)
+WrydenConfigureTarget(WrydenPersonality)
+target_link_libraries(WrydenPersonality PUBLIC WrydenCore)

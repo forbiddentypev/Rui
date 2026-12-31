@@ -15,7 +15,7 @@
 
 #include <unistd.h>
 
-namespace Rui
+namespace Wryden
 {
 
 namespace
@@ -58,7 +58,7 @@ std::string Trim(std::string_view Text)
 
 std::string UserName()
 {
-    for (const char* Variable : {"WRYDEN_USER", "RUI_USER", "USER"})
+    for (const char* Variable : {"WRYDEN_USER", "USER"})
     {
         const char* Value = std::getenv(Variable);
         if (Value != nullptr && *Value != '\0')

@@ -4,7 +4,7 @@
 
 #include <Core/Core.h>
 
-namespace Rui
+namespace Wryden
 {
 
 // One JSON object per line in <ChatsDirectory>/<Id>.jsonl.

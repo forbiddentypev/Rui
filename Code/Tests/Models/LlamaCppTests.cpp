@@ -8,7 +8,7 @@
 
 int main()
 {
-    using Rui::Testing::Check;
+    using Wryden::Testing::Check;
 
     // The parser must cope with events split at any byte.
     const std::string Stream =
@@ -16,7 +16,7 @@ int main()
         "data: {\"choices\":[{\"delta\":{\"content\":\"Hel\"}}]}\n\n"
         "data: {\"choices\":[{\"delta\":{\"content\":\"lo\"}}]}\n\n"
         "data: [DONE]\n\n";
-    Rui::StreamParser Parser;
+    Wryden::StreamParser Parser;
     std::string Reply;
     const auto Collect = [&](std::string_view Token) { Reply.append(Token); };
     for (const char Byte : Stream)
@@ -25,7 +25,7 @@ int main()
     }
     Check(Reply == "Hello" && Parser.IsDone(), "split events are joined");
 
-    Rui::StreamParser Broken;
+    Wryden::StreamParser Broken;
     Check(!Broken.Feed("data: nonsense\n", Collect), "invalid data is rejected");
 
     // A fake llama-server, so no model is needed.
@@ -57,11 +57,11 @@ int main()
     std::thread ServerThread([&] { Server.listen_after_bind(); });
     Server.wait_until_ready();
 
-    Rui::LlamaCppClient Client("http://127.0.0.1:" + std::to_string(Port) + "/");
+    Wryden::LlamaCppClient Client("http://127.0.0.1:" + std::to_string(Port) + "/");
     const auto Info = Client.GetInfo();
     Check(Info && Info->Name == "test.gguf" && Info->ContextLength == 4096, "server info");
 
-    const std::vector<Rui::ChatMessage> Messages = {{Rui::MessageRole::User, "Hi \xff"}};
+    const std::vector<Wryden::ChatMessage> Messages = {{Wryden::MessageRole::User, "Hi \xff"}};
     std::atomic<bool> Cancel = false;
     Reply.clear();
     Check(Client.Generate(Messages, Collect, Cancel).Succeeded && Reply == "Hello", "streamed reply");
@@ -86,5 +86,5 @@ int main()
     Cancel = false;
     Check(!Client.GetInfo(), "stopped server has no info");
     Check(!Client.Generate(Messages, Collect, Cancel).Succeeded, "stopped server fails");
-    return Rui::Testing::Finish();
+    return Wryden::Testing::Finish();
 }

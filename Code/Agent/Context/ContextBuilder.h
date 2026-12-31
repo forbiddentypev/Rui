@@ -4,7 +4,7 @@
 
 #include <Core/Core.h>
 
-namespace Rui
+namespace Wryden
 {
 
 // Drops the oldest messages that do not fit. System messages and the newest

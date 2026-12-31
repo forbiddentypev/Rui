@@ -2,7 +2,7 @@
 
 #include "Cli/Rendering/Renderer.h"
 
-namespace Rui
+namespace Wryden
 {
 
 Renderer::Renderer(std::ostream& TargetStream)

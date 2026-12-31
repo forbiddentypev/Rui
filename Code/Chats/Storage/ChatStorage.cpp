@@ -6,7 +6,7 @@
 
 #include <nlohmann/json.hpp>
 
-namespace Rui
+namespace Wryden
 {
 
 namespace

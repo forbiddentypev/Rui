@@ -4,7 +4,7 @@
 
 #include "Models/Interface/ModelClient.h"
 
-namespace Rui
+namespace Wryden
 {
 
 // Adapter for a llama.cpp server (llama-server) reached over plain HTTP.
