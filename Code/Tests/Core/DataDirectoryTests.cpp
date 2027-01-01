@@ -21,6 +21,9 @@ int main()
 
     const std::string OldHome = OriginalValue("HOME");
     const std::string OldWrydenHome = OriginalValue("WRYDEN_HOME");
+    const std::string OldAndroidFiles = OriginalValue("WRYDEN_ANDROID_FILES");
+    const std::string OldAndroidConfig = OriginalValue("WRYDEN_ANDROID_CONFIG");
+    const std::string OldAndroidCache = OriginalValue("WRYDEN_ANDROID_CACHE");
 
     setenv("WRYDEN_HOME", "/tmp/wryden-home-test", 1);
     const auto FromWrydenHome = Wryden::GetDataDirectory();
@@ -52,6 +55,16 @@ int main()
           Separate.Tools() == "/tmp/wryden-data/Tools",
           "persistent storage category paths are resolved centrally");
 
+    setenv("WRYDEN_ANDROID_FILES", "/data/user/0/com.artnae.wryden/files", 1);
+    setenv("WRYDEN_ANDROID_CONFIG", "/data/user/0/com.artnae.wryden/files/config", 1);
+    setenv("WRYDEN_ANDROID_CACHE", "/data/user/0/com.artnae.wryden/cache", 1);
+    const auto FromAndroid = Wryden::DataDirectory::Resolve(Wryden::DataPlatform::Android);
+    Check(FromAndroid.Succeeded &&
+          FromAndroid.ConfigPath == "/data/user/0/com.artnae.wryden/files/config" &&
+          FromAndroid.DataPath == "/data/user/0/com.artnae.wryden/files" &&
+          FromAndroid.CachePath == "/data/user/0/com.artnae.wryden/cache",
+          "Android private storage roots are resolved separately");
+
     if (!OldHome.empty())
     {
         setenv("HOME", OldHome.c_str(), 1);
@@ -67,6 +80,30 @@ int main()
     else
     {
         unsetenv("WRYDEN_HOME");
+    }
+    if (!OldAndroidFiles.empty())
+    {
+        setenv("WRYDEN_ANDROID_FILES", OldAndroidFiles.c_str(), 1);
+    }
+    else
+    {
+        unsetenv("WRYDEN_ANDROID_FILES");
+    }
+    if (!OldAndroidConfig.empty())
+    {
+        setenv("WRYDEN_ANDROID_CONFIG", OldAndroidConfig.c_str(), 1);
+    }
+    else
+    {
+        unsetenv("WRYDEN_ANDROID_CONFIG");
+    }
+    if (!OldAndroidCache.empty())
+    {
+        setenv("WRYDEN_ANDROID_CACHE", OldAndroidCache.c_str(), 1);
+    }
+    else
+    {
+        unsetenv("WRYDEN_ANDROID_CACHE");
     }
     return Wryden::Testing::Finish();
 }

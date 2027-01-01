@@ -16,10 +16,21 @@ management and llama.cpp communication.
 
 Android package: `com.artnae.wryden`
 
-The NDK integration must pass private application storage roots into Wryden:
-files for persistent data, configuration for settings and cache for temporary data.
-The Core must not construct or assume Android paths itself.
+The Android Qt target is `WrydenEditor` and the APK uses the arm64-v8a ABI only.
+The package source directory is `Code/Editor/Android/`. Qt deploy tooling packages
+the QML modules, Qt plugins and native Qt libraries. The package contains no model
+weights or llama.cpp binaries.
 
-Model weights and other large assets remain separate from the APK. The application
-can be integrated through `WrydenApplication` and JNI or another NDK-facing bridge
-without a CLI dependency.
+On Android, `WrydenEditorBridge` resolves private application directories with
+`QStandardPaths` and passes them to `DataDirectory` through
+`WRYDEN_ANDROID_CONFIG`, `WRYDEN_ANDROID_FILES` and `WRYDEN_ANDROID_CACHE`.
+Configuration, chats, memories, projects, skills and cache data remain in
+app-private storage. Core does not construct or assume Android paths itself.
+
+The Editor connects only to `http://127.0.0.1:8080`. Android network policy permits
+cleartext HTTP only for loopback addresses; no LAN host or other cleartext domain is
+enabled. Only the `INTERNET` permission is declared. No external-storage or
+microphone permission is requested.
+
+Model weights and the llama.cpp server remain outside the APK. The application
+integrates through `WrydenApplication` and has no CLI dependency.

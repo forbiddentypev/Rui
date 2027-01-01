@@ -4,7 +4,9 @@
 
 #include <Core/Core.h>
 
+#include <QDir>
 #include <QMetaObject>
+#include <QStandardPaths>
 #include <QVariantMap>
 
 namespace Wryden
@@ -13,6 +15,24 @@ namespace Wryden
 WrydenEditorBridge::WrydenEditorBridge(QObject* Parent)
     : QObject(Parent)
 {
+#ifdef Q_OS_ANDROID
+    const QString ConfigRoot = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
+    const QString DataRoot = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    const QString CacheRoot = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    if (ConfigRoot.isEmpty() || DataRoot.isEmpty() || CacheRoot.isEmpty())
+    {
+        SetError("Android private storage locations are unavailable.");
+        SetStatus(ApplicationStatus::Failed);
+        return;
+    }
+    const QByteArray ConfigBytes = QDir::toNativeSeparators(ConfigRoot).toUtf8();
+    const QByteArray DataBytes = QDir::toNativeSeparators(DataRoot).toUtf8();
+    const QByteArray CacheBytes = QDir::toNativeSeparators(CacheRoot).toUtf8();
+    qputenv("WRYDEN_ANDROID_CONFIG", ConfigBytes);
+    qputenv("WRYDEN_ANDROID_FILES", DataBytes);
+    qputenv("WRYDEN_ANDROID_CACHE", CacheBytes);
+#endif
+
     const DataDirectoryResult Resolved = GetDataDirectory();
     if (!Resolved.Succeeded)
     {

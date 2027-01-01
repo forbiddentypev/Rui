@@ -22,6 +22,17 @@ target_link_libraries(WrydenEditor PRIVATE
     WrydenAgent
 )
 
+if(ANDROID)
+    set_target_properties(WrydenEditor PROPERTIES
+        QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Android"
+        QT_ANDROID_ABIS "arm64-v8a"
+        QT_ANDROID_MIN_SDK_VERSION "28"
+        QT_ANDROID_TARGET_SDK_VERSION "35"
+        QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
+        QT_ANDROID_VERSION_CODE "1"
+    )
+endif()
+
 qt_add_resources(WrydenEditor "WrydenEditorQml"
     PREFIX "/"
     FILES
