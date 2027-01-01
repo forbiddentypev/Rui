@@ -40,4 +40,5 @@ qt_add_resources(WrydenEditor "WrydenEditorQml"
         Resources/Plus.svg
         Resources/Mic.svg
         Resources/Send.svg
+        Resources/WrydenGlow.svg
 )

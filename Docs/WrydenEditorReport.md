@@ -42,6 +42,13 @@ context memory integration, project persistence and Qt Editor shell were impleme
   layout: plus on the left, microphone and send controls on the right.
 - Added the mobile status/header area and kept the account/new-chat controls in the
   sidebar bottom area.
+- Re-extracted the emblem at native reference resolution to avoid softness caused by
+  enlarging a small crop, added a restrained teal radial glow, and enabled mipmapped
+  rendering.
+- Refined the New chat control to a compact 32 px button with a small plus icon,
+  reduced label size, and eased hover transitions.
+- Added a smooth eased transition when the desktop sidebar changes the workspace
+  alignment.
 
 ## Files created
 
