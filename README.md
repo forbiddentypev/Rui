@@ -26,6 +26,9 @@ Required Qt 6 modules are `Core`, `Gui`, `Quick` and `QuickControls2`. They are 
 vendored or bundled. If Qt 6 is unavailable, configure with
 `-DWrydenBuildEditor=OFF`; the CLI and backend tests remain available.
 
+See [Docs/AndroidBuild.md](Docs/AndroidBuild.md) for the arm64-v8a Android APK,
+signing and Honor X7b installation workflow.
+
 ## Chat with a local model
 
 Wryden talks to a llama.cpp server. In Termux, install it with `pkg install llama-cpp`, then start it with a GGUF model you have downloaded:
