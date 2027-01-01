@@ -49,6 +49,11 @@ context memory integration, project persistence and Qt Editor shell were impleme
   reduced label size, and eased hover transitions.
 - Added a smooth eased transition when the desktop sidebar changes the workspace
   alignment.
+- Replaced the unbounded recent-chat repeater with a sized, scrollable list view so
+  conversation delegates receive clicks reliably; active selection is highlighted
+  using the application boundary's actual active chat ID.
+- Sharpened the supplied-reference emblem crop and expanded its animated radial
+  highlight while keeping the glow subtle.
 - Matched the desktop sidebar brand/search row and footer arrangement, including the
   left-aligned account badge and right-aligned New chat button.
 - Reworked the desktop composer into a multiline message field above the lower

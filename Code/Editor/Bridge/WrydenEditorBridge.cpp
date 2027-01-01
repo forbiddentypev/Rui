@@ -54,7 +54,7 @@ QString WrydenEditorBridge::Status() const
 
 QString WrydenEditorBridge::CurrentChat() const
 {
-    return Application ? QString::fromStdString(Application->GetInfo().Name) : QString();
+    return Application ? QString::fromStdString(Application->GetActiveChatId()) : QString();
 }
 
 QString WrydenEditorBridge::Error() const

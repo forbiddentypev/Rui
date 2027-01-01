@@ -1,6 +1,8 @@
 #include <PCH/PCH.h>
 
 #include <Memory/Memory.h>
+#include <Agent/Agent.h>
+#include <Chats/Chats.h>
 #include <Personality/Personality.h>
 #include <Permissions/Permissions.h>
 #include <Skills/Skills.h>
@@ -137,6 +139,35 @@ int main()
           "projects can be created");
     Check(Projects.List(Error).size() == 1,
           "projects can be listed");
+
+    const auto ApplicationConfig = Temp / "ApplicationConfig";
+    const auto ApplicationData = Temp / "ApplicationData";
+    const auto ApplicationCache = Temp / "ApplicationCache";
+    Wryden::ChatStorage ExistingChats(ApplicationData / "Chats");
+    Check(ExistingChats.Append("sample-chat",
+                               {Wryden::MessageRole::User, "Saved conversation"},
+                               Error),
+          "chat fixture can be stored");
+    Check(ExistingChats.Append("sample-chat",
+                               {Wryden::MessageRole::Assistant, "Saved reply"},
+                               Error),
+          "chat reply fixture can be stored");
+    {
+        Wryden::WrydenApplication Application(
+            Wryden::DataDirectory(ApplicationConfig, ApplicationData, ApplicationCache),
+            "http://127.0.0.1:8080");
+        Check(Application.Initialize(Error) && Error.empty(),
+              "application boundary initializes for chat selection");
+        const auto ChatList = Application.ListChats(Error);
+        Check(Error.empty() && ChatList.size() == 1 &&
+              ChatList[0].Id == "sample-chat",
+              "application boundary lists persisted conversations");
+        Check(Application.OpenChat("sample-chat", Error) && Error.empty(),
+              "application boundary opens a persisted conversation");
+        Check(Application.GetActiveChatId() == "sample-chat" &&
+              Application.GetHistory().size() == 2,
+              "active conversation and messages update after selection");
+    }
 
     std::filesystem::remove_all(Temp);
     return Wryden::Testing::Finish();
