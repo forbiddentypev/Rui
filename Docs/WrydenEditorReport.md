@@ -59,6 +59,9 @@ context memory integration, project persistence and Qt Editor shell were impleme
 - Reworked the desktop composer into a multiline message field above the lower
   plus/microphone/send control row; mobile retains its single-row touch layout.
 - Added the desktop sidebar and top-header dividers shown in the reference.
+- Removed the outer inset from the Conversations, Memory, Tools and Skills content
+  lists so their content starts at the workspace's upper-left edge; the welcome
+  screen and Projects layout remain unchanged.
 
 ## Files created
 
