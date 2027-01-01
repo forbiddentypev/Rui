@@ -11,6 +11,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 option(WrydenBuildTests "Build Wryden tests" ON)
+option(WrydenBuildEditor "Build the Qt 6 graphical Editor" ON)
 
 add_library(WrydenBuildOptions INTERFACE)
 target_include_directories(WrydenBuildOptions INTERFACE "${PROJECT_SOURCE_DIR}/Code")

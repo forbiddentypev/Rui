@@ -27,7 +27,11 @@ DataDirectoryResult DataDirectory::Resolve(DataPlatform Platform)
     if (Platform == DataPlatform::Auto && HasValue(WrydenHome))
     {
         Result.Succeeded = true;
-        Result.Path = std::filesystem::path(WrydenHome);
+        const std::filesystem::path Root(WrydenHome);
+        Result.Path = Root;
+        Result.ConfigPath = Root / "config/wryden";
+        Result.DataPath = Root / "data/wryden";
+        Result.CachePath = Root / "cache/wryden";
         return Result;
     }
 
@@ -40,6 +44,9 @@ DataDirectoryResult DataDirectory::Resolve(DataPlatform Platform)
         {
             Result.Succeeded = true;
             Result.Path = std::filesystem::path(Files);
+            Result.ConfigPath = std::filesystem::path(Config);
+            Result.DataPath = std::filesystem::path(Files);
+            Result.CachePath = std::filesystem::path(Cache);
             return Result;
         }
         Result.Error = "Android private storage paths are unavailable.";
@@ -52,7 +59,21 @@ DataDirectoryResult DataDirectory::Resolve(DataPlatform Platform)
         const char* DataHome = std::getenv("XDG_DATA_HOME");
         const char* CacheHome = std::getenv("XDG_CACHE_HOME");
         const char* Home = std::getenv("HOME");
+        std::filesystem::path ConfigPath;
         std::filesystem::path DataPath;
+        std::filesystem::path CachePath;
+        if (HasValue(ConfigHome))
+        {
+            ConfigPath = std::filesystem::path(ConfigHome);
+            if (ConfigPath.filename() != "wryden")
+            {
+                ConfigPath /= "wryden";
+            }
+        }
+        else if (HasValue(Home))
+        {
+            ConfigPath = std::filesystem::path(Home) / ".var/app/com.artnae.wryden/config";
+        }
         if (HasValue(DataHome))
         {
             DataPath = std::filesystem::path(DataHome);
@@ -65,10 +86,25 @@ DataDirectoryResult DataDirectory::Resolve(DataPlatform Platform)
         {
             DataPath = std::filesystem::path(Home) / ".var/app/com.artnae.wryden/data/wryden";
         }
-        if (!DataPath.empty())
+        if (HasValue(CacheHome))
+        {
+            CachePath = std::filesystem::path(CacheHome);
+            if (CachePath.filename() != "wryden")
+            {
+                CachePath /= "wryden";
+            }
+        }
+        else if (HasValue(Home))
+        {
+            CachePath = std::filesystem::path(Home) / ".var/app/com.artnae.wryden/cache";
+        }
+        if (!ConfigPath.empty() && !DataPath.empty() && !CachePath.empty())
         {
             Result.Succeeded = true;
             Result.Path = std::move(DataPath);
+            Result.ConfigPath = std::move(ConfigPath);
+            Result.DataPath = Result.Path;
+            Result.CachePath = std::move(CachePath);
             return Result;
         }
         Result.Error = "Could not determine Flatpak data storage.";
@@ -78,8 +114,12 @@ DataDirectoryResult DataDirectory::Resolve(DataPlatform Platform)
     const char* Home = std::getenv("HOME");
     if (HasValue(Home))
     {
+        const std::filesystem::path Root = std::filesystem::path(Home) / ".wryden";
         Result.Succeeded = true;
-        Result.Path = std::filesystem::path(Home) / ".wryden";
+        Result.Path = Root;
+        Result.ConfigPath = Root / "config/wryden";
+        Result.DataPath = Root / "data/wryden";
+        Result.CachePath = Root / "cache/wryden";
         return Result;
     }
 

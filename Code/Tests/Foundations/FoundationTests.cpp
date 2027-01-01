@@ -5,6 +5,7 @@
 #include <Permissions/Permissions.h>
 #include <Skills/Skills.h>
 #include <Tools/Tools.h>
+#include <Projects/Projects.h>
 
 #include "Tests/Support/Check.h"
 
@@ -86,6 +87,56 @@ int main()
     Check(Skills.Load("review", SkillInstructions, Error) &&
           SkillInstructions == "Check correctness and architecture.",
           "skill instructions can be loaded");
+
+    Wryden::MemoryEntry UpdatedMemory;
+    UpdatedMemory.Text = "prefers short answers";
+    UpdatedMemory.Category = "Preferences";
+    Check(Memories.Update("missing", UpdatedMemory, Error) == false,
+          "invalid memory updates are rejected");
+    const auto ListedMemories = Memories.List(Error);
+    Check(Error.empty() && ListedMemories.size() == 1,
+          "memory list exposes persisted entries");
+    Check(Memories.Update(ListedMemories[0].Id, UpdatedMemory, Error),
+          "memory entries can be updated");
+    Check(Memories.Delete(ListedMemories[0].Id, Error),
+          "memory entries can be deleted");
+
+    Wryden::PersonalityProfileEntry Custom;
+    Custom.Id = "direct";
+    Custom.Name = "Direct";
+    Custom.Instructions = "Be direct.";
+    Custom.Active = true;
+    Check(Personality.Create(Custom, Error) && Error.empty(),
+          "named personality profiles can be created");
+    Check(Personality.Select("direct", Error) && Error.empty(),
+          "active personality profiles can be selected");
+    Check(Personality.Delete("direct", Error) && Error.empty(),
+          "personality profiles can be deleted");
+
+    bool ApprovalAccepted = false;
+    Check(Permissions.Set("shell", Wryden::PermissionDecision::Ask, Error),
+          "permission Ask decisions can be persisted");
+    Permissions.SetApprovalHandler([&ApprovalAccepted](std::string_view,
+                                                        std::string_view)
+                                   {
+                                       ApprovalAccepted = true;
+                                       return Wryden::PermissionDecision::Allow;
+                                   });
+    Check(Permissions.RequestApproval("shell", "run command") ==
+          Wryden::PermissionDecision::Allow && ApprovalAccepted,
+          "permission Ask decisions can be approved through the application contract");
+
+    Check(!Skills.IsValidName("../escape"),
+          "skill names reject directory traversal");
+
+    Wryden::ProjectStore Projects(Temp / "Projects");
+    Wryden::ProjectEntry Project;
+    Project.Id = "project-one";
+    Project.Name = "Wryden";
+    Check(Projects.Create(Project, Error) && Error.empty(),
+          "projects can be created");
+    Check(Projects.List(Error).size() == 1,
+          "projects can be listed");
 
     std::filesystem::remove_all(Temp);
     return Wryden::Testing::Finish();

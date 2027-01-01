@@ -7,6 +7,7 @@
 #include <Personality/Personality.h>
 #include <Skills/Skills.h>
 #include <Tools/Tools.h>
+#include <Memory/Memory.h>
 
 namespace Wryden
 {
@@ -42,6 +43,7 @@ public:
     void SetPersonalityInstructions(std::string Instructions);
     void SetSkillInstructions(std::string Instructions);
     void SetToolRegistry(ToolRegistry* Registry);
+    void SetMemoryStore(MemoryStore* Store);
 
 private:
     void SaveMessage(const ChatMessage& Message);
@@ -55,6 +57,7 @@ private:
     std::string PersonalityInstructions;
     std::string SkillInstructions;
     ToolRegistry* Tools = nullptr;
+    MemoryStore* Memories = nullptr;
 };
 
 }

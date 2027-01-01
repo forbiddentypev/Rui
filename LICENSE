@@ -19,3 +19,13 @@ Copyright (c) 2026 Artnae. All rights reserved.
 - Licence: MIT. Full notice in `ThirdParty/nlohmann/LICENSE.MIT`.
 - Modifications: none.
 - Redistribution: keep the copyright and licence notice.
+
+### Qt 6
+
+- Version: Qt 6
+- Author: The Qt Company and Qt contributors
+- Source: https://www.qt.io/
+- Licence: LGPL-3.0-only or GPL-2.0-or-3.0-only for Qt components, depending on module
+- Modifications: Wryden does not modify Qt.
+- Redistribution: Qt remains an external development/runtime dependency and is not
+  vendored in this repository.

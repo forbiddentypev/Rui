@@ -129,7 +129,11 @@ int RunInteractive(const std::string& Url)
         std::cerr << Data.Error << '\n';
         return 1;
     }
-    WrydenApplication Wryden(DataDirectory(Data.Path), Url);
+    WrydenApplication Wryden(
+        DataDirectory(Data.ConfigPath.empty() ? Data.Path / "config/wryden" : Data.ConfigPath,
+                      Data.DataPath.empty() ? Data.Path / "data/wryden" : Data.DataPath,
+                      Data.CachePath.empty() ? Data.Path / "cache/wryden" : Data.CachePath),
+        Url);
     std::string InitializationError;
     if (!Wryden.Initialize(InitializationError))
     {

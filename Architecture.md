@@ -251,6 +251,21 @@ Cli/
 | Rendering | Streaming replies, approval prompts and status. |
  
 `Cli` presents functionality owned by other systems. It does not take over their responsibilities.
+
+### 3.11 Projects
+
+**Purpose:** Store lightweight project metadata and associate chats with projects.
+
+`Projects` persists project records under the persistent data root. It does not manage
+model or agent state.
+
+### 3.12 Editor
+
+**Purpose:** Native graphical application.
+
+`Editor` uses Qt 6 and Qt Quick for presentation and a C++ bridge for the existing
+`WrydenApplication` API. QML owns layout and interaction presentation only. Qt
+dependencies do not enter backend systems.
  
 ---
  
@@ -261,8 +276,10 @@ Cli/
 | Core | No Wryden system |
 | Models, Chats, Memory, Personality, Permissions, Skills | Core |
 | Tools | Core, Permissions |
+| Projects | Core |
 | Agent | All of the above |
 | Cli | Agent and all of the above |
+| Editor | Agent and all backend systems through `WrydenApplication` |
  
 Dependencies never point the other way. Where a lower system must call upwards, as with approval prompts or streamed text, it defines an interface or callback and the higher system supplies it.
  
@@ -317,8 +334,10 @@ CMakeLists.txt
     ├── Permissions/CMakeLists.txt  WrydenPermissions
     ├── Skills/CMakeLists.txt       WrydenSkills
     ├── Tools/CMakeLists.txt        WrydenTools
+    ├── Projects/CMakeLists.txt     WrydenProjects
     ├── Agent/CMakeLists.txt        WrydenAgent
     ├── Cli/CMakeLists.txt          WrydenCli and Wryden
+    ├── Editor/CMakeLists.txt       WrydenEditor, when Qt 6 is available
     └── Tests/CMakeLists.txt        Test executables
 ```
  

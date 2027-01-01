@@ -77,6 +77,21 @@ GenerationResult AgentLoop::Respond(std::string_view Input,
         WithInstructions.insert(WithInstructions.begin(),
                                 {MessageRole::System, "Skills:\n" + SkillInstructions});
     }
+    if (Memories)
+    {
+        std::string MemoryError;
+        const auto Relevant = Memories->Retrieve(Input, 5, MemoryError);
+        if (MemoryError.empty() && !Relevant.empty())
+        {
+            std::string MemoryText = "Relevant memories:\n";
+            for (const MemoryEntry& Entry : Relevant)
+            {
+                MemoryText += "- " + Entry.Text + '\n';
+            }
+            WithInstructions.insert(WithInstructions.begin(),
+                                    {MessageRole::System, std::move(MemoryText)});
+        }
+    }
     const std::vector<ChatMessage> Context = BuildContext(WithInstructions, ContextLength);
     if (OnProgress)
     {
@@ -145,6 +160,11 @@ void AgentLoop::SetSkillInstructions(std::string Instructions)
 void AgentLoop::SetToolRegistry(ToolRegistry* Registry)
 {
     Tools = Registry;
+}
+
+void AgentLoop::SetMemoryStore(MemoryStore* Store)
+{
+    Memories = Store;
 }
 
 }
