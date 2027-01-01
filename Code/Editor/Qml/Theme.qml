@@ -2,15 +2,15 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    readonly property color background: "#0d1a1a"
-    readonly property color sidebar: "#111e20"
-    readonly property color surface: "#162629"
-    readonly property color surfaceRaised: "#1b3032"
-    readonly property color text: "#edf7f5"
-    readonly property color secondaryText: "#91aaa9"
+    readonly property color background: "#0c0c0c"
+    readonly property color sidebar: "#101010"
+    readonly property color surface: "#151515"
+    readonly property color surfaceRaised: "#1b1b1b"
+    readonly property color text: "#f1f1ef"
+    readonly property color secondaryText: "#9a9a9a"
     readonly property color accent: "#258f91"
     readonly property color accentBright: "#67c1b8"
-    readonly property color border: "#263b3d"
+    readonly property color border: "#282828"
     readonly property int sidebarWidth: 280
     readonly property int radius: 16
 }
