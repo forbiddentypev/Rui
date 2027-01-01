@@ -49,6 +49,11 @@ context memory integration, project persistence and Qt Editor shell were impleme
   reduced label size, and eased hover transitions.
 - Added a smooth eased transition when the desktop sidebar changes the workspace
   alignment.
+- Matched the desktop sidebar brand/search row and footer arrangement, including the
+  left-aligned account badge and right-aligned New chat button.
+- Reworked the desktop composer into a multiline message field above the lower
+  plus/microphone/send control row; mobile retains its single-row touch layout.
+- Added the desktop sidebar and top-header dividers shown in the reference.
 
 ## Files created
 
