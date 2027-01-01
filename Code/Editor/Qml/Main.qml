@@ -448,7 +448,7 @@ ApplicationWindow {
                             ListView {
                                 visible: Wryden.messages.length > 0
                                 anchors.fill: parent
-                                anchors.margins: mobile ? 16 : 40
+                                anchors.margins: 0
                                 spacing: 18
                                 clip: true
                                 model: Wryden.messages
@@ -669,7 +669,7 @@ ApplicationWindow {
 
                 ListView {
                     anchors.fill: parent
-                    anchors.margins: 32
+                    anchors.margins: 0
                     model: Wryden.memories
                     delegate: Rectangle {
                         width: ListView.view.width
@@ -688,7 +688,7 @@ ApplicationWindow {
 
                 ListView {
                     anchors.fill: parent
-                    anchors.margins: 32
+                    anchors.margins: 0
                     model: Wryden.tools
                     delegate: Rectangle {
                         width: ListView.view.width
@@ -706,7 +706,7 @@ ApplicationWindow {
 
                 ListView {
                     anchors.fill: parent
-                    anchors.margins: 32
+                    anchors.margins: 0
                     model: Wryden.skills
                     delegate: Rectangle {
                         width: ListView.view.width
