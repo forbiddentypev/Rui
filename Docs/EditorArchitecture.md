@@ -21,6 +21,6 @@ remains independent and uses the same application boundary.
 ## Visual source
 
 The desktop and phone layouts are based on `Docs/Image/laptop.png` and
-`Docs/Image/Phone.png`. No emblem asset exists in the repository; the welcome
-workspace currently uses a typographic emblem placeholder rather than inventing
-an unrelated logo.
+`Docs/Image/Phone.png`. The compass rose emblem is provided as a crisp vector
+resource at `Code/Editor/Resources/WrydenEmblem.svg` paired with the soft radial
+halo `Code/Editor/Resources/WrydenGlow.svg`.
