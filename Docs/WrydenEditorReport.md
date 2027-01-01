@@ -31,6 +31,17 @@ context memory integration, project persistence and Qt Editor shell were impleme
 - Added navigation for conversations, projects, memory, tools, skills and settings.
 - Connected message submission, streaming, cancellation, chat switching and CRUD
   operations to `WrydenApplication`.
+- Corrected the main workspace to obsidian `#0c0c0c`.
+- Extracted the compass emblem directly from `Docs/Image/laptop.png` and packaged it
+  as a reusable Qt resource.
+- Replaced text/symbol placeholders with vector SVG controls for navigation, search,
+  account, add, microphone, send and section icons.
+- Added collapsible desktop sidebar behavior that expands and centers the workspace
+  appropriately.
+- Replaced the composer placeholder plus/microphone arrangement with the reference
+  layout: plus on the left, microphone and send controls on the right.
+- Added the mobile status/header area and kept the account/new-chat controls in the
+  sidebar bottom area.
 
 ## Files created
 

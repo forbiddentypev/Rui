@@ -14,6 +14,15 @@ ApplicationWindow {
     readonly property bool mobile: width < 760
     property string page: "Conversations"
     property bool drawerOpen: false
+    property bool desktopSidebarOpen: true
+
+    component RowIcon: Image {
+        width: 18
+        height: 18
+        fillMode: Image.PreserveAspectFit
+        sourceSize.width: 18
+        sourceSize.height: 18
+    }
 
     Drawer {
         id: navigationDrawer
@@ -42,7 +51,7 @@ ApplicationWindow {
                 Text {
                     text: "Wryden"
                     color: Theme.text
-                    font.family: "Serif"
+                    font.family: "Georgia"
                     font.pixelSize: 22
                 }
                 Item { Layout.fillWidth: true }
@@ -57,32 +66,51 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 placeholderText: "Search"
                 color: Theme.text
+                leftPadding: 38
+                RowIcon {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: "qrc:/Resources/Search.svg"
+                }
                 background: Rectangle {
-                    radius: 12
+                    radius: 8
                     color: Theme.surface
                     border.color: Theme.border
                 }
             }
 
             Repeater {
-                model: ["Conversations", "Projects", "Memory", "Tools", "Skills", "Settings"]
+                model: [
+                    {name: "Conversations", icon: "qrc:/Resources/Chat.svg"},
+                    {name: "Projects", icon: "qrc:/Resources/Project.svg"},
+                    {name: "Memory", icon: "qrc:/Resources/Memory.svg"},
+                    {name: "Tools", icon: "qrc:/Resources/Tools.svg"},
+                    {name: "Skills", icon: "qrc:/Resources/Skills.svg"}
+                ]
                 delegate: ItemDelegate {
                     Layout.fillWidth: true
-                    text: modelData
-                    highlighted: page === modelData
+                    text: modelData.name
+                    highlighted: page === modelData.name
                     onClicked: {
-                        page = modelData
+                        page = modelData.name
                         if (mobile)
                             navigationDrawer.close()
                     }
-                    contentItem: Text {
-                        text: modelData
-                        color: page === modelData ? Theme.accentBright : Theme.secondaryText
-                        font.pixelSize: 15
+                    contentItem: RowLayout {
+                        spacing: 10
+                        RowIcon {
+                            source: modelData.icon
+                        }
+                        Text {
+                            text: modelData.name
+                            color: page === modelData.name ? Theme.text : Theme.secondaryText
+                            font.pixelSize: 15
+                        }
                     }
                     background: Rectangle {
                         radius: 10
-                        color: page === modelData ? Theme.surfaceRaised : "transparent"
+                        color: page === modelData.name ? Theme.surfaceRaised : "transparent"
                     }
                 }
             }
@@ -128,23 +156,46 @@ ApplicationWindow {
 
             Item { Layout.fillHeight: true }
 
-            Button {
+            RowLayout {
                 Layout.fillWidth: true
-                text: "+  New chat"
-                onClicked: {
-                    Wryden.newChat()
-                    page = "Conversations"
-                    if (mobile)
-                        navigationDrawer.close()
+                spacing: 8
+
+                ToolButton {
+                    Layout.preferredWidth: 36
+                    Layout.preferredHeight: 36
+                    onClicked: page = "Settings"
+                    contentItem: RowIcon {
+                        anchors.centerIn: parent
+                        source: "qrc:/Resources/User.svg"
+                    }
+                    background: Rectangle {
+                        radius: 18
+                        color: Theme.surface
+                        border.color: Theme.border
+                    }
                 }
-                contentItem: Text {
-                    text: parent.text
-                    horizontalAlignment: Text.AlignHCenter
-                    color: Theme.text
-                }
-                background: Rectangle {
-                    radius: 12
-                    color: Theme.accent
+
+                Button {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 36
+                    text: "+  New chat"
+                    onClicked: {
+                        Wryden.newChat()
+                        page = "Conversations"
+                        if (mobile)
+                            navigationDrawer.close()
+                    }
+                    contentItem: Text {
+                        text: parent.text
+                        horizontalAlignment: Text.AlignHCenter
+                        color: Theme.text
+                        font.pixelSize: 14
+                    }
+                    background: Rectangle {
+                        radius: 8
+                        color: Theme.surfaceRaised
+                        border.color: Theme.border
+                    }
                 }
             }
         }
@@ -152,7 +203,7 @@ ApplicationWindow {
 
     Rectangle {
         anchors.fill: parent
-        anchors.leftMargin: mobile ? 0 : Theme.sidebarWidth
+        anchors.leftMargin: mobile ? 0 : (desktopSidebarOpen ? Theme.sidebarWidth : 0)
         color: Theme.background
 
         ColumnLayout {
@@ -161,39 +212,76 @@ ApplicationWindow {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: mobile ? 72 : 64
+                Layout.preferredHeight: mobile ? 108 : 64
                 color: Theme.background
                 border.color: Theme.border
                 border.width: 0
 
-                RowLayout {
+                ColumnLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: mobile ? 16 : 24
-                    anchors.rightMargin: mobile ? 16 : 24
+                    spacing: 0
 
-                    ToolButton {
-                        text: "☰"
-                        onClicked: {
-                            if (mobile)
-                                navigationDrawer.open()
-                            else
-                                drawerOpen ? navigationDrawer.close() : navigationDrawer.open()
+                    RowLayout {
+                        visible: mobile
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 44
+                        Layout.leftMargin: 24
+                        Layout.rightMargin: 24
+                        Text {
+                            text: "01:45"
+                            color: Theme.text
+                            font.pixelSize: 16
+                            font.bold: true
+                        }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: "▂▅▇  ◉  ▰"
+                            color: Theme.text
+                            font.pixelSize: 12
                         }
                     }
 
-                    Item { Layout.fillWidth: true }
-                    Text {
-                        visible: mobile
-                        text: "Wryden"
-                        color: Theme.text
-                        font.family: "Serif"
-                        font.pixelSize: 22
-                    }
-                    Item { Layout.fillWidth: true }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.leftMargin: mobile ? 16 : 24
+                        Layout.rightMargin: mobile ? 16 : 24
 
-                    ToolButton {
-                        text: "◎"
-                        onClicked: page = "Settings"
+                        ToolButton {
+                            contentItem: RowIcon {
+                                anchors.centerIn: parent
+                                source: "qrc:/Resources/Menu.svg"
+                            }
+                            onClicked: {
+                                if (mobile)
+                                    navigationDrawer.open()
+                                else {
+                                    desktopSidebarOpen = !desktopSidebarOpen
+                                    if (desktopSidebarOpen)
+                                        navigationDrawer.open()
+                                    else
+                                        navigationDrawer.close()
+                                }
+                            }
+                        }
+
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            visible: mobile
+                            text: "Wryden"
+                            color: Theme.text
+                            font.family: "Georgia"
+                            font.pixelSize: 28
+                        }
+                        Item { Layout.fillWidth: true }
+
+                        ToolButton {
+                            onClicked: page = "Settings"
+                            contentItem: RowIcon {
+                                anchors.centerIn: parent
+                                source: "qrc:/Resources/User.svg"
+                            }
+                        }
                     }
                 }
             }
@@ -215,18 +303,22 @@ ApplicationWindow {
                             Column {
                                 visible: Wryden.messages.length === 0
                                 anchors.centerIn: parent
-                                spacing: 14
-                                Text {
+                                spacing: 12
+                                Image {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    text: "✦"
-                                    color: Theme.accentBright
-                                    font.pixelSize: mobile ? 72 : 96
+                                    width: mobile ? 112 : 118
+                                    height: mobile ? 112 : 118
+                                    source: "qrc:/Resources/WrydenEmblem.png"
+                                    sourceSize.width: 180
+                                    sourceSize.height: 180
+                                    fillMode: Image.PreserveAspectFit
+                                    smooth: true
                                 }
                                 Text {
                                     text: "What shall we work on?"
                                     color: Theme.text
-                                    font.family: "Serif"
-                                    font.pixelSize: mobile ? 30 : 42
+                                    font.family: "Georgia"
+                                    font.pixelSize: mobile ? 34 : 42
                                     horizontalAlignment: Text.AlignHCenter
                                     width: root.width - (mobile ? 32 : 180)
                                 }
@@ -283,6 +375,21 @@ ApplicationWindow {
                                 anchors.margins: 10
                                 spacing: 8
 
+                                ToolButton {
+                                    Layout.preferredWidth: 36
+                                    Layout.preferredHeight: 36
+                                    enabled: false
+                                    opacity: 0.75
+                                    contentItem: RowIcon {
+                                        anchors.centerIn: parent
+                                        source: "qrc:/Resources/Plus.svg"
+                                    }
+                                    background: Rectangle {
+                                        radius: 18
+                                        color: "transparent"
+                                    }
+                                }
+
                                 TextField {
                                     id: composer
                                     Layout.fillWidth: true
@@ -306,16 +413,26 @@ ApplicationWindow {
                                 }
 
                                 ToolButton {
-                                    text: "＋"
+                                    Layout.preferredWidth: 36
+                                    Layout.preferredHeight: 36
                                     enabled: false
                                     opacity: 0.45
+                                    contentItem: RowIcon {
+                                        anchors.centerIn: parent
+                                        source: "qrc:/Resources/Mic.svg"
+                                    }
                                 }
                                 ToolButton {
-                                    text: "↑"
+                                    Layout.preferredWidth: 36
+                                    Layout.preferredHeight: 36
                                     enabled: composer.text.trim().length > 0
                                     onClicked: {
                                         Wryden.sendMessage(composer.text)
                                         composer.text = ""
+                                    }
+                                    contentItem: RowIcon {
+                                        anchors.centerIn: parent
+                                        source: "qrc:/Resources/Send.svg"
                                     }
                                     background: Rectangle {
                                         radius: 10
