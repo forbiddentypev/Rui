@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <!-- Crisp faceted mint-to-emerald gradients matching Docs/Image/laptop.png & Phone.png -->
+    <linearGradient id="facetLight" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#ccf9ea"/>
+      <stop offset="46%" stop-color="#7be0be"/>
+      <stop offset="100%" stop-color="#359c7b"/>
+    </linearGradient>
+    <linearGradient id="facetMid" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0%" stop-color="#70d8b5"/>
+      <stop offset="100%" stop-color="#22755b"/>
+    </linearGradient>
+    <linearGradient id="facetDark" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#2a8669"/>
+      <stop offset="100%" stop-color="#0f4736"/>
+    </linearGradient>
+    <linearGradient id="facetDeep" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#1e6a52"/>
+      <stop offset="100%" stop-color="#093024"/>
+    </linearGradient>
+    <linearGradient id="ringTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#65cca9"/>
+      <stop offset="100%" stop-color="#25755c"/>
+    </linearGradient>
+    <linearGradient id="ringBottom" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2e886c"/>
+      <stop offset="100%" stop-color="#144d3b"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(128,128)">
+
+    <!-- 1. Outer compass ring segments — pure arcs between points (r=68..81) -->
+    <!-- Spanning 15°..33° in each 45° sector -->
+    <path d="M 21.0 -78.2 A 81 81 0 0 1 44.1 -67.9 L 37.0 -57.0 A 68 68 0 0 0 17.6 -65.7 Z" fill="url(#ringTop)"/>
+    <path d="M 67.9 -44.1 A 81 81 0 0 1 78.2 -21.0 L 65.7 -17.6 A 68 68 0 0 0 57.0 -37.0 Z" fill="url(#ringTop)"/>
+    <path d="M 78.2 21.0 A 81 81 0 0 1 67.9 44.1 L 57.0 37.0 A 68 68 0 0 0 65.7 17.6 Z" fill="url(#ringBottom)"/>
+    <path d="M 44.1 67.9 A 81 81 0 0 1 21.0 78.2 L 17.6 65.7 A 68 68 0 0 0 37.0 57.0 Z" fill="url(#ringBottom)"/>
+    <path d="M -21.0 78.2 A 81 81 0 0 1 -44.1 67.9 L -37.0 57.0 A 68 68 0 0 0 -17.6 65.7 Z" fill="url(#ringBottom)"/>
+    <path d="M -67.9 44.1 A 81 81 0 0 1 -78.2 21.0 L -65.7 17.6 A 68 68 0 0 0 -57.0 37.0 Z" fill="url(#ringBottom)"/>
+    <path d="M -78.2 -21.0 A 81 81 0 0 1 -67.9 -44.1 L -57.0 -37.0 A 68 68 0 0 0 -65.7 -17.6 Z" fill="url(#ringTop)"/>
+    <path d="M -44.1 -67.9 A 81 81 0 0 1 -21.0 -78.2 L -17.6 -65.7 A 68 68 0 0 0 -37.0 -57.0 Z" fill="url(#ringTop)"/>
+
+    <!-- Subtle top bevel glint on upper ring arcs -->
+    <path d="M -43.3 -66.7 A 79.6 79.6 0 0 1 -20.6 -76.9" stroke="#a6f2d8" stroke-width="0.95" opacity="0.5"/>
+    <path d="M 20.6 -76.9 A 79.6 79.6 0 0 1 43.3 -66.7" stroke="#92ebcc" stroke-width="0.95" opacity="0.4"/>
+
+    <!-- 2. Four diagonal secondary points (real gap away from cardinal shoulders!) -->
+    <!-- NE -->
+    <g transform="rotate(45)">
+      <polygon points="0,-79 -14.5,-44 0,-36" fill="url(#facetMid)"/>
+      <polygon points="0,-79 14.5,-44 0,-36" fill="url(#facetDeep)"/>
+      <line x1="0" y1="-79" x2="-14.5" y2="-44" stroke="#b6f3df" stroke-width="0.6" opacity="0.4"/>
+    </g>
+    <!-- SE -->
+    <g transform="rotate(135)">
+      <polygon points="0,-79 -14.5,-44 0,-36" fill="url(#facetMid)"/>
+      <polygon points="0,-79 14.5,-44 0,-36" fill="url(#facetDeep)"/>
+      <line x1="0" y1="-79" x2="-14.5" y2="-44" stroke="#9ae8ce" stroke-width="0.55" opacity="0.3"/>
+    </g>
+    <!-- SW -->
+    <g transform="rotate(225)">
+      <polygon points="0,-79 -14.5,-44 0,-36" fill="url(#facetLight)"/>
+      <polygon points="0,-79 14.5,-44 0,-36" fill="url(#facetDark)"/>
+      <line x1="0" y1="-79" x2="-14.5" y2="-44" stroke="#cef8eb" stroke-width="0.6" opacity="0.45"/>
+    </g>
+    <!-- NW -->
+    <g transform="rotate(315)">
+      <polygon points="0,-79 -14.5,-44 0,-36" fill="url(#facetLight)"/>
+      <polygon points="0,-79 14.5,-44 0,-36" fill="url(#facetDark)"/>
+      <line x1="0" y1="-79" x2="-14.5" y2="-44" stroke="#e2fcf3" stroke-width="0.65" opacity="0.55"/>
+    </g>
+
+    <!-- 3. Four bold cardinal kite blades separated by PURE TRANSPARENT negative space -->
+    <!-- Inner tip (0,-11), shoulders (±22,-31), outer tip (0,-106) -->
+    <!-- North -->
+    <g>
+      <polygon points="0,-106 -22,-31 0,-11" fill="url(#facetLight)"/>
+      <polygon points="0,-106 22,-31 0,-11" fill="url(#facetDark)"/>
+      <line x1="0" y1="-106" x2="-22" y2="-31" stroke="#e5fdf5" stroke-width="0.9" opacity="0.72"/>
+      <line x1="0" y1="-106" x2="0" y2="-11" stroke="#0c2e23" stroke-width="0.9" opacity="0.28"/>
+    </g>
+    <!-- East -->
+    <g transform="rotate(90)">
+      <polygon points="0,-106 -22,-31 0,-11" fill="url(#facetLight)"/>
+      <polygon points="0,-106 22,-31 0,-11" fill="url(#facetDark)"/>
+      <line x1="0" y1="-106" x2="-22" y2="-31" stroke="#cef9ea" stroke-width="0.85" opacity="0.58"/>
+      <line x1="0" y1="-106" x2="0" y2="-11" stroke="#0c2e23" stroke-width="0.9" opacity="0.32"/>
+    </g>
+    <!-- South -->
+    <g transform="rotate(180)">
+      <polygon points="0,-106 -22,-31 0,-11" fill="url(#facetMid)"/>
+      <polygon points="0,-106 22,-31 0,-11" fill="url(#facetDeep)"/>
+      <line x1="0" y1="-106" x2="-22" y2="-31" stroke="#96ebd0" stroke-width="0.75" opacity="0.45"/>
+      <line x1="0" y1="-106" x2="0" y2="-11" stroke="#09241b" stroke-width="0.9" opacity="0.35"/>
+    </g>
+    <!-- West -->
+    <g transform="rotate(270)">
+      <polygon points="0,-106 -22,-31 0,-11" fill="url(#facetLight)"/>
+      <polygon points="0,-106 22,-31 0,-11" fill="url(#facetDark)"/>
+      <line x1="0" y1="-106" x2="-22" y2="-31" stroke="#e5fdf5" stroke-width="0.9" opacity="0.68"/>
+      <line x1="0" y1="-106" x2="0" y2="-11" stroke="#0c2e23" stroke-width="0.9" opacity="0.28"/>
+    </g>
+  </g>
+</svg>

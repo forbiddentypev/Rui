@@ -28,8 +28,11 @@ qt_add_resources(WrydenEditor "WrydenEditorQml"
         Qml/qmldir
         Qml/Theme.qml
         Qml/Main.qml
+        Resources/WrydenEmblem.svg
         Resources/WrydenEmblem.png
+        Resources/WrydenGlow.svg
         Resources/Menu.svg
+        Resources/Close.svg
         Resources/Search.svg
         Resources/Chat.svg
         Resources/Project.svg
@@ -40,5 +43,5 @@ qt_add_resources(WrydenEditor "WrydenEditorQml"
         Resources/Plus.svg
         Resources/Mic.svg
         Resources/Send.svg
-        Resources/WrydenGlow.svg
+        Resources/Stop.svg
 )
