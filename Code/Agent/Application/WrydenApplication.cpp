@@ -178,6 +178,12 @@ std::vector<ChatMessage> WrydenApplication::GetHistory() const
     return Agent ? Agent->GetHistory() : std::vector<ChatMessage>{};
 }
 
+std::string WrydenApplication::GetActiveChatId() const
+{
+    std::lock_guard<std::mutex> Lock(OperationMutex);
+    return Agent ? Agent->GetChatId() : std::string{};
+}
+
 std::vector<ChatSummary> WrydenApplication::ListChats(std::string& Error) const
 {
     std::lock_guard<std::mutex> Lock(OperationMutex);

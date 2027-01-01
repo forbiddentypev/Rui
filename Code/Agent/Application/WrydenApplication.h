@@ -69,6 +69,7 @@ public:
                                 const std::atomic<bool>& Cancel,
                                 const std::function<void(AgentProgress)>& OnProgress = {});
     std::vector<ChatMessage> GetHistory() const;
+    std::string GetActiveChatId() const;
     std::vector<ChatSummary> ListChats(std::string& Error) const;
     bool DeleteChat(std::string_view Id, std::string& Error);
     ApplicationStatus GetStatus() const;

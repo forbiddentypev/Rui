@@ -146,17 +146,27 @@ ApplicationWindow {
                 font.pixelSize: 12
             }
 
-            Repeater {
+            ListView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.preferredHeight: 180
+                Layout.minimumHeight: 72
+                clip: true
+                spacing: 2
                 model: Wryden.conversations
                 delegate: ItemDelegate {
-                    Layout.fillWidth: true
+                    width: ListView.view.width
+                    height: 46
+                    highlighted: modelData.id === Wryden.currentChat
                     onClicked: {
-                        Wryden.openChat(modelData.id)
-                        page = "Conversations"
-                        if (mobile)
-                            navigationDrawer.close()
+                        if (Wryden.openChat(modelData.id)) {
+                            page = "Conversations"
+                            if (mobile)
+                                navigationDrawer.close()
+                        }
                     }
                     contentItem: Column {
+                        anchors.verticalCenter: parent.verticalCenter
                         spacing: 3
                         Text {
                             width: parent.width
@@ -172,13 +182,15 @@ ApplicationWindow {
                         }
                     }
                     background: Rectangle {
-                        radius: 8
-                        color: "transparent"
+                        radius: 6
+                        color: parent.hovered || parent.highlighted
+                               ? Theme.surfaceRaised : "transparent"
+                        Behavior on color {
+                            ColorAnimation { duration: Theme.transitionDuration }
+                        }
                     }
                 }
             }
-
-            Item { Layout.fillHeight: true }
 
             Rectangle {
                 Layout.fillWidth: true
@@ -377,12 +389,33 @@ ApplicationWindow {
                                     width: mobile ? 136 : 144
                                     height: mobile ? 136 : 144
                                     Image {
+                                        id: logoGlow
                                         anchors.centerIn: parent
-                                        width: parent.width
-                                        height: parent.height
+                                        width: mobile ? 172 : 184
+                                        height: mobile ? 172 : 184
                                         source: "qrc:/Resources/WrydenGlow.svg"
                                         fillMode: Image.PreserveAspectFit
                                         smooth: true
+                                        SequentialAnimation {
+                                            running: true
+                                            loops: Animation.Infinite
+                                            NumberAnimation {
+                                                target: logoGlow
+                                                property: "opacity"
+                                                from: 0.82
+                                                to: 1.0
+                                                duration: 1900
+                                                easing.type: Easing.InOutSine
+                                            }
+                                            NumberAnimation {
+                                                target: logoGlow
+                                                property: "opacity"
+                                                from: 1.0
+                                                to: 0.82
+                                                duration: 1900
+                                                easing.type: Easing.InOutSine
+                                            }
+                                        }
                                     }
                                     Image {
                                         anchors.centerIn: parent

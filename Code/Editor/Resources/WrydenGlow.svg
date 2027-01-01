@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <defs>
     <radialGradient id="glow">
-      <stop offset="0" stop-color="#35b69c" stop-opacity=".24"/>
-      <stop offset=".42" stop-color="#258f91" stop-opacity=".11"/>
+      <stop offset="0" stop-color="#42d4b0" stop-opacity=".34"/>
+      <stop offset=".38" stop-color="#258f91" stop-opacity=".20"/>
+      <stop offset=".72" stop-color="#258f91" stop-opacity=".06"/>
       <stop offset="1" stop-color="#258f91" stop-opacity="0"/>
     </radialGradient>
   </defs>
