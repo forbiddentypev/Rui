@@ -176,25 +176,36 @@ ApplicationWindow {
                 }
 
                 Button {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 36
-                    text: "+  New chat"
+                    Layout.preferredWidth: 116
+                    Layout.preferredHeight: 32
                     onClicked: {
                         Wryden.newChat()
                         page = "Conversations"
                         if (mobile)
                             navigationDrawer.close()
                     }
-                    contentItem: Text {
-                        text: parent.text
-                        horizontalAlignment: Text.AlignHCenter
-                        color: Theme.text
-                        font.pixelSize: 14
+                    contentItem: RowLayout {
+                        spacing: 7
+                        RowIcon {
+                            source: "qrc:/Resources/Plus.svg"
+                        }
+                        Text {
+                            text: "New chat"
+                            color: Theme.text
+                            font.pixelSize: 13
+                            Layout.fillWidth: true
+                        }
                     }
                     background: Rectangle {
-                        radius: 8
-                        color: Theme.surfaceRaised
-                        border.color: Theme.border
+                        radius: 9
+                        color: parent.hovered ? Theme.surfaceHover : Theme.surfaceRaised
+                        border.color: parent.hovered ? "#3a3a3a" : Theme.border
+                        Behavior on color {
+                            ColorAnimation { duration: Theme.transitionDuration }
+                        }
+                        Behavior on border.color {
+                            ColorAnimation { duration: Theme.transitionDuration }
+                        }
                     }
                 }
             }
@@ -204,6 +215,12 @@ ApplicationWindow {
     Rectangle {
         anchors.fill: parent
         anchors.leftMargin: mobile ? 0 : (desktopSidebarOpen ? Theme.sidebarWidth : 0)
+        Behavior on anchors.leftMargin {
+            NumberAnimation {
+                duration: 240
+                easing.type: Easing.InOutCubic
+            }
+        }
         color: Theme.background
 
         ColumnLayout {
@@ -304,15 +321,29 @@ ApplicationWindow {
                                 visible: Wryden.messages.length === 0
                                 anchors.centerIn: parent
                                 spacing: 12
-                                Image {
+                                Item {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    width: mobile ? 112 : 118
-                                    height: mobile ? 112 : 118
-                                    source: "qrc:/Resources/WrydenEmblem.png"
-                                    sourceSize.width: 180
-                                    sourceSize.height: 180
-                                    fillMode: Image.PreserveAspectFit
-                                    smooth: true
+                                    width: mobile ? 136 : 144
+                                    height: mobile ? 136 : 144
+                                    Image {
+                                        anchors.centerIn: parent
+                                        width: parent.width
+                                        height: parent.height
+                                        source: "qrc:/Resources/WrydenGlow.svg"
+                                        fillMode: Image.PreserveAspectFit
+                                        smooth: true
+                                    }
+                                    Image {
+                                        anchors.centerIn: parent
+                                        width: mobile ? 120 : 126
+                                        height: mobile ? 120 : 126
+                                        source: "qrc:/Resources/WrydenEmblem.png"
+                                        sourceSize.width: 154
+                                        sourceSize.height: 154
+                                        fillMode: Image.PreserveAspectFit
+                                        smooth: true
+                                        mipmap: true
+                                    }
                                 }
                                 Text {
                                     text: "What shall we work on?"
