@@ -15,6 +15,15 @@ ApplicationWindow {
     property string page: "Conversations"
     property bool drawerOpen: false
     property bool desktopSidebarOpen: true
+    property bool searchOpen: false
+    property string composerText: ""
+
+    function submitComposer() {
+        if (composerText.trim().length === 0)
+            return
+        Wryden.sendMessage(composerText)
+        composerText = ""
+    }
 
     component RowIcon: Image {
         width: 18
@@ -37,8 +46,14 @@ ApplicationWindow {
 
         background: Rectangle {
             color: Theme.sidebar
-            border.color: Theme.border
-            border.width: 0
+            Rectangle {
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.right: parent.right
+                width: 1
+                color: Theme.border
+                visible: !mobile
+            }
         }
 
         ColumnLayout {
@@ -56,6 +71,14 @@ ApplicationWindow {
                 }
                 Item { Layout.fillWidth: true }
                 ToolButton {
+                    visible: !mobile
+                    onClicked: searchOpen = !searchOpen
+                    contentItem: RowIcon {
+                        anchors.centerIn: parent
+                        source: "qrc:/Resources/Search.svg"
+                    }
+                }
+                ToolButton {
                     visible: mobile
                     text: "×"
                     onClicked: navigationDrawer.close()
@@ -64,6 +87,7 @@ ApplicationWindow {
 
             TextField {
                 Layout.fillWidth: true
+                visible: mobile || searchOpen
                 placeholderText: "Search"
                 color: Theme.text
                 leftPadding: 38
@@ -156,24 +180,37 @@ ApplicationWindow {
 
             Item { Layout.fillHeight: true }
 
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                Layout.bottomMargin: 12
+                color: Theme.border
+            }
+
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
 
                 ToolButton {
-                    Layout.preferredWidth: 36
-                    Layout.preferredHeight: 36
+                    Layout.preferredWidth: 34
+                    Layout.preferredHeight: 34
                     onClicked: page = "Settings"
-                    contentItem: RowIcon {
-                        anchors.centerIn: parent
-                        source: "qrc:/Resources/User.svg"
+                    contentItem: Text {
+                        text: "W"
+                        color: Theme.secondaryText
+                        font.family: "Georgia"
+                        font.pixelSize: 16
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                     }
                     background: Rectangle {
-                        radius: 18
+                        radius: width / 2
                         color: Theme.surface
                         border.color: Theme.border
                     }
                 }
+
+                Item { Layout.fillWidth: true }
 
                 Button {
                     Layout.preferredWidth: 116
@@ -298,9 +335,23 @@ ApplicationWindow {
                                 anchors.centerIn: parent
                                 source: "qrc:/Resources/User.svg"
                             }
+                            background: Rectangle {
+                                radius: width / 2
+                                color: Theme.surface
+                                border.color: Theme.border
+                            }
                         }
                     }
                 }
+            }
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 1
+                color: Theme.border
+                visible: !mobile
             }
 
             StackLayout {
@@ -393,7 +444,7 @@ ApplicationWindow {
                             Layout.alignment: Qt.AlignHCenter
                             Layout.fillWidth: true
                             Layout.maximumWidth: mobile ? root.width - 32 : 640
-                            Layout.preferredHeight: mobile ? 58 : 116
+                            Layout.preferredHeight: mobile ? 58 : 124
                             Layout.bottomMargin: mobile ? 10 : 18
                             Layout.leftMargin: mobile ? 16 : 20
                             Layout.rightMargin: mobile ? 16 : 20
@@ -402,6 +453,7 @@ ApplicationWindow {
                             border.color: Theme.border
 
                             RowLayout {
+                                visible: mobile
                                 anchors.fill: parent
                                 anchors.margins: 10
                                 spacing: 8
@@ -422,21 +474,21 @@ ApplicationWindow {
                                 }
 
                                 TextField {
-                                    id: composer
+                                    id: mobileComposer
                                     Layout.fillWidth: true
                                     Layout.fillHeight: true
+                                    text: root.composerText
+                                    onTextChanged: {
+                                        if (root.composerText !== text)
+                                            root.composerText = text
+                                    }
                                     placeholderText: "Message Wryden..."
                                     color: Theme.text
                                     selectedTextColor: Theme.background
                                     selectionColor: Theme.accentBright
                                     Keys.onReturnPressed: function(event) {
-                                        if (!event.modifiers || event.modifiers === Qt.NoModifier) {
-                                            if (text.trim().length > 0) {
-                                                Wryden.sendMessage(text)
-                                                text = ""
-                                            }
-                                            event.accepted = true
-                                        }
+                                        root.submitComposer()
+                                        event.accepted = true
                                     }
                                     background: Rectangle {
                                         color: "transparent"
@@ -456,11 +508,8 @@ ApplicationWindow {
                                 ToolButton {
                                     Layout.preferredWidth: 36
                                     Layout.preferredHeight: 36
-                                    enabled: composer.text.trim().length > 0
-                                    onClicked: {
-                                        Wryden.sendMessage(composer.text)
-                                        composer.text = ""
-                                    }
+                                    enabled: root.composerText.trim().length > 0
+                                    onClicked: root.submitComposer()
                                     contentItem: RowIcon {
                                         anchors.centerIn: parent
                                         source: "qrc:/Resources/Send.svg"
@@ -468,6 +517,97 @@ ApplicationWindow {
                                     background: Rectangle {
                                         radius: 10
                                         color: parent.enabled ? Theme.accent : Theme.surfaceRaised
+                                    }
+                                }
+                            }
+
+                            ColumnLayout {
+                                visible: !mobile
+                                anchors.fill: parent
+                                anchors.margins: 12
+                                spacing: 4
+
+                                TextArea {
+                                    id: desktopComposer
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    text: root.composerText
+                                    onTextChanged: {
+                                        if (root.composerText !== text)
+                                            root.composerText = text
+                                    }
+                                    placeholderText: "Message Wryden..."
+                                    color: Theme.text
+                                    selectedTextColor: Theme.background
+                                    selectionColor: Theme.accentBright
+                                    wrapMode: TextEdit.Wrap
+                                    font.italic: true
+                                    font.pixelSize: 15
+                                    Keys.onPressed: function(event) {
+                                        if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                                                && (event.modifiers & Qt.ControlModifier)) {
+                                            root.submitComposer()
+                                            event.accepted = true
+                                        }
+                                    }
+                                    background: Rectangle {
+                                        color: "transparent"
+                                    }
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 36
+                                    spacing: 8
+
+                                    ToolButton {
+                                        Layout.preferredWidth: 34
+                                        Layout.preferredHeight: 34
+                                        enabled: false
+                                        contentItem: RowIcon {
+                                            anchors.centerIn: parent
+                                            source: "qrc:/Resources/Plus.svg"
+                                        }
+                                        background: Rectangle {
+                                            radius: 8
+                                            color: Theme.surfaceRaised
+                                            border.color: Theme.border
+                                        }
+                                    }
+
+                                    Item { Layout.fillWidth: true }
+
+                                    ToolButton {
+                                        Layout.preferredWidth: 34
+                                        Layout.preferredHeight: 34
+                                        enabled: false
+                                        contentItem: RowIcon {
+                                            anchors.centerIn: parent
+                                            source: "qrc:/Resources/Mic.svg"
+                                        }
+                                        background: Rectangle {
+                                            radius: 8
+                                            color: Theme.surfaceRaised
+                                            border.color: Theme.border
+                                        }
+                                    }
+
+                                    ToolButton {
+                                        Layout.preferredWidth: 34
+                                        Layout.preferredHeight: 34
+                                        enabled: root.composerText.trim().length > 0
+                                        onClicked: root.submitComposer()
+                                        contentItem: RowIcon {
+                                            anchors.centerIn: parent
+                                            source: "qrc:/Resources/Send.svg"
+                                        }
+                                        background: Rectangle {
+                                            radius: 8
+                                            color: parent.enabled ? Theme.accent : Theme.surfaceRaised
+                                            Behavior on color {
+                                                ColorAnimation { duration: Theme.transitionDuration }
+                                            }
+                                        }
                                     }
                                 }
                             }
