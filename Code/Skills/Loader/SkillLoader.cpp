@@ -52,6 +52,11 @@ std::vector<SkillMetadata> SkillLoader::Discover(std::string& Error) const
 bool SkillLoader::Load(std::string_view Name, std::string& Instructions, std::string& Error) const
 {
     Instructions.clear();
+    if (!IsValidName(Name))
+    {
+        Error = "Invalid skill name.";
+        return false;
+    }
     const auto SkillDirectory = Directory / std::string(Name);
     std::ifstream Input(SkillDirectory / "instructions.md");
     if (!Input)
@@ -62,6 +67,42 @@ bool SkillLoader::Load(std::string_view Name, std::string& Instructions, std::st
     Instructions.assign(std::istreambuf_iterator<char>(Input),
                         std::istreambuf_iterator<char>());
     return true;
+}
+
+bool SkillLoader::Activate(std::string_view Name, std::string& Instructions, std::string& Error)
+{
+    if (!Load(Name, Instructions, Error))
+    {
+        return false;
+    }
+    ActiveNameValue = std::string(Name);
+    return true;
+}
+
+void SkillLoader::Deactivate()
+{
+    ActiveNameValue.clear();
+}
+
+const std::string& SkillLoader::ActiveName() const
+{
+    return ActiveNameValue;
+}
+
+bool SkillLoader::IsValidName(std::string_view Name) const
+{
+    if (Name.empty())
+    {
+        return false;
+    }
+    for (char Character : Name)
+    {
+        if (Character == '/' || Character == '\\' || Character == '\0')
+        {
+            return false;
+        }
+    }
+    return Name != "." && Name != "..";
 }
 
 }

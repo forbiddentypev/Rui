@@ -34,7 +34,9 @@ ToolResult ToolRegistry::Execute(std::string_view Name, std::string_view Input, 
         Error = "Unknown tool: " + std::string(Name);
         return {};
     }
-    if (Permissions.Decide(Name) != PermissionDecision::Allow)
+    PermissionDecision Decision = Permissions.RequestApproval(
+        Name, "Allow tool '" + std::string(Name) + "' to execute?");
+    if (Decision != PermissionDecision::Allow)
     {
         Error = "Permission denied for tool: " + std::string(Name);
         return {};

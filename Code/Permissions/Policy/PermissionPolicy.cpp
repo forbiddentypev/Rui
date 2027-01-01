@@ -15,6 +15,26 @@ PermissionDecision PermissionPolicy::Decide(std::string_view Operation) const
     return Found == Decisions.end() ? PermissionDecision::Ask : Found->second;
 }
 
+void PermissionPolicy::SetApprovalHandler(PermissionApprovalHandler Handler)
+{
+    ApprovalHandler = std::move(Handler);
+}
+
+PermissionDecision PermissionPolicy::RequestApproval(std::string_view Operation,
+                                                      std::string_view Explanation) const
+{
+    const PermissionDecision Configured = Decide(Operation);
+    if (Configured != PermissionDecision::Ask)
+    {
+        return Configured;
+    }
+    if (!ApprovalHandler)
+    {
+        return PermissionDecision::Deny;
+    }
+    return ApprovalHandler(Operation, Explanation);
+}
+
 bool PermissionPolicy::Set(std::string_view Operation, PermissionDecision Decision, std::string& Error)
 {
     if (Operation.empty())

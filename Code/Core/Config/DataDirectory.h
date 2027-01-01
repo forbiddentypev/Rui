@@ -9,6 +9,9 @@ struct DataDirectoryResult
 {
     bool Succeeded = false;
     std::filesystem::path Path;
+    std::filesystem::path ConfigPath;
+    std::filesystem::path DataPath;
+    std::filesystem::path CachePath;
     std::string Error;
 };
 

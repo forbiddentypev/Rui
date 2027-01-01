@@ -12,6 +12,20 @@ ctest --test-dir build --output-on-failure
 ./build/bin/Wryden
 ```
 
+## Native graphical Editor
+
+The Qt 6 Editor target is optional when configuring the project:
+
+```bash
+cmake -S . -B build-editor -DWrydenBuildEditor=ON
+cmake --build build-editor --target WrydenEditor
+./build-editor/bin/WrydenEditor
+```
+
+Required Qt 6 modules are `Core`, `Gui`, `Quick` and `QuickControls2`. They are not
+vendored or bundled. If Qt 6 is unavailable, configure with
+`-DWrydenBuildEditor=OFF`; the CLI and backend tests remain available.
+
 ## Chat with a local model
 
 Wryden talks to a llama.cpp server. In Termux, install it with `pkg install llama-cpp`, then start it with a GGUF model you have downloaded:
